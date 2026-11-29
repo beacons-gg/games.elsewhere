@@ -1,0 +1,15 @@
+node_modules/
+dist/
+*.log
+.env
+.env.*
+!.env.example
+
+# the smoke test's players' keys, made on its first run
+apps/host/test/keys/
+
+# host runtime state: the SSH host key, wherever the host was run from
+host_key*
+apps/host/host_key*
+*.tsbuildinfo
+listing/

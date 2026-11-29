@@ -1,0 +1,22 @@
+{
+  "name": "@elsewhere/game",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Elsewhere's world model: cells, seeds, names, policies and scenes. Pure TypeScript, no I/O.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@beaconsgg/geo": "^1.1.2",
+    "@beaconsgg/jsonlogic-profile": "^1.1.2",
+    "@beaconsgg/protocol-types": "^1.1.2",
+    "@noble/hashes": "^1.8.0",
+    "zod": "^4.6.7"
+  }
+}

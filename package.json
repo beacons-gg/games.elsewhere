@@ -1,0 +1,40 @@
+{
+  "name": "elsewhere",
+  "private": true,
+  "description": "Elsewhere: a co-op MUD on the real map, played over SSH, built on Beacon.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "bun": ">=1.3.14",
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "gate": "bun run typecheck && bun run lint && bun run format:check && bun test",
+    "host": "bun run apps/host/src/main.ts",
+    "dm": "bun run apps/dm/src/main.ts",
+    "dm:phrase": "bun run apps/dm/src/phrase.ts",
+    "dm:takedown": "bun run apps/dm/src/takedown.ts",
+    "play": "bun run apps/play/src/main.ts",
+    "build:play": "bun run apps/play/build.ts",
+    "dev:beacon": "docker compose -f dev/beacon/compose.yaml up -d --wait",
+    "dev:places": "bun run apps/dm/dev/places.ts"
+  },
+  "prettier": "@beaconsgg/prettier-config",
+  "devDependencies": {
+    "@beaconsgg/eslint-config": "^1.1.2",
+    "@beaconsgg/prettier-config": "^1.1.2",
+    "@types/bun": "^1.3.0",
+    "eslint": "^9.39.0",
+    "prettier": "^3.6.0",
+    "typescript": "^5.9.0"
+  }
+}

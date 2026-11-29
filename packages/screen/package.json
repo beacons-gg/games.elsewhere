@@ -1,0 +1,27 @@
+{
+  "name": "@elsewhere/screen",
+  "version": "0.1.0",
+  "private": true,
+  "description": "What a player of Elsewhere sees: the OpenTUI screen, its commands and hints. Shared by the SSH host and the local client.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@beaconsgg/protocol-types": "^1.1.2",
+    "@elsewhere/game": "workspace:*",
+    "@elsewhere/player": "workspace:*",
+    "@opentui/core": "^0.9.5",
+    "@opentui/react": "^0.9.5",
+    "react": "^19.2.0"
+  },
+  "devDependencies": {
+    "@beaconsgg/identity": "^1.1.2",
+    "@types/react": "^19.2.0"
+  }
+}

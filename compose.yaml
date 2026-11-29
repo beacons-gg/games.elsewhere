@@ -1,0 +1,59 @@
+# Running the Elsewhere host as it is deployed: a prebuilt image plus its own Postgres. Build the
+# image first, push it to a registry Dokploy can pull from, and name it in ELSEWHERE_IMAGE. The
+# environment comes from .env (see .env.example); Dokploy takes this file and the env as they are.
+#
+#   docker build -t elsewhere-host .
+#   docker compose up -d
+#
+# The Beacon server is not part of this file. Point ELSEWHERE_BEACON_SERVERS at the world server
+# (and any realms), or at a Beacon of your own from dev/beacon/compose.yaml.
+#
+# The dm service is the dungeon master (doc/dm.md): the same image, a loop instead of an SSH
+# server. One per world is enough; it needs ELSEWHERE_DM_PHRASE in .env.
+
+services:
+  host:
+    image: ${ELSEWHERE_IMAGE:-elsewhere-host}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      # Set here, not only in the image, because a .env copied from .env.example would otherwise
+      # override the image's defaults with the local ones.
+      ELSEWHERE_SSH_HOST: 0.0.0.0
+      ELSEWHERE_SSH_PORT: "2222"
+      ELSEWHERE_HOST_KEY_PATH: /data/host_key
+      ELSEWHERE_DATABASE_URL: postgres://elsewhere:${POSTGRES_PASSWORD:-elsewhere}@db:5432/elsewhere
+    volumes:
+      - elsewhere-host-data:/data
+    ports:
+      - "${ELSEWHERE_PUBLIC_SSH_PORT:-2222}:2222"
+
+  dm:
+    image: ${ELSEWHERE_IMAGE:-elsewhere-host}
+    restart: unless-stopped
+    command: ["bun", "run", "apps/dm/src/main.ts"]
+    env_file:
+      - .env
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: elsewhere
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-elsewhere}
+      POSTGRES_DB: elsewhere
+    volumes:
+      - elsewhere-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U elsewhere -d elsewhere"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  elsewhere-host-data:
+  elsewhere-db:

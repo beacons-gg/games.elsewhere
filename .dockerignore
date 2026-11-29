@@ -1,0 +1,8 @@
+**/node_modules
+**/host_key*
+**/.env
+**/.env.*
+**/*.log
+dev
+doc
+.git

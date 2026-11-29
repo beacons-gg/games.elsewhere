@@ -1,0 +1,86 @@
+# The local client, built as one executable per platform on that platform's own runner (OpenTUI's
+# native library comes from a package installed only for the platform at hand). It runs on a tag
+# v*, which makes a GitHub release with the executables and their third-party notices attached,
+# or by hand from the Actions tab, which only keeps them as artifacts, for a day.
+#
+# The world's servers and dungeon master are baked in from repository variables (or secrets of
+# the same names; none of them is secret, but either works):
+#   ELSEWHERE_BUILT_SERVERS   the public Beacon servers, comma-separated, most trusted first
+#   ELSEWHERE_BUILT_ROOMS_ON  which of them take new rooms (unset: all of them)
+#   ELSEWHERE_BUILT_SEEN_ON   which of them players are seen on (unset: all of them)
+#   ELSEWHERE_BUILT_LOCKED_SWITCHES  switches players cannot turn on them: rooms, seen (unset: none)
+#   ELSEWHERE_BUILT_DM_DID    the dungeon master's DID
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  # The release first, empty, so each build uploads its executable straight to it: no artifact
+  # storage, whose quota old copies once filled.
+  release:
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" ||
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag
+          --generate-notes
+
+  build:
+    name: ${{ matrix.name }}
+    needs: release
+    # by hand there is no release to wait for
+    if: ${{ !cancelled() && (needs.release.result == 'success' || needs.release.result == 'skipped') }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x64, runner: ubuntu-24.04 }
+          - { name: linux-arm64, runner: ubuntu-24.04-arm }
+          - { name: darwin-arm64, runner: macos-15 }
+          - { name: darwin-x64, runner: macos-15-intel }
+          - { name: win32-x64, runner: windows-2025 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.5"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock') }}
+      - run: bun install --frozen-lockfile
+      # The tests are pure TypeScript over a fake Beacon: one platform proves them.
+      - if: matrix.name == 'linux-x64'
+        run: bun test
+      - name: Build
+        env:
+          ELSEWHERE_BUILT_SERVERS: ${{ vars.ELSEWHERE_BUILT_SERVERS || secrets.ELSEWHERE_BUILT_SERVERS }}
+          ELSEWHERE_BUILT_ROOMS_ON: ${{ vars.ELSEWHERE_BUILT_ROOMS_ON || secrets.ELSEWHERE_BUILT_ROOMS_ON }}
+          ELSEWHERE_BUILT_SEEN_ON: ${{ vars.ELSEWHERE_BUILT_SEEN_ON || secrets.ELSEWHERE_BUILT_SEEN_ON }}
+          ELSEWHERE_BUILT_LOCKED_SWITCHES: ${{ vars.ELSEWHERE_BUILT_LOCKED_SWITCHES || secrets.ELSEWHERE_BUILT_LOCKED_SWITCHES }}
+          ELSEWHERE_BUILT_DM_DID: ${{ vars.ELSEWHERE_BUILT_DM_DID || secrets.ELSEWHERE_BUILT_DM_DID }}
+          ELSEWHERE_BUILT_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || github.sha }}
+        run: bun run apps/play/build.ts
+      - if: github.ref_type == 'tag'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" dist/elsewhere-* --repo "$GITHUB_REPOSITORY" --clobber
+      # By hand, kept as an artifact for a day: long enough to fetch.
+      - if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: elsewhere-${{ matrix.name }}
+          path: dist/elsewhere-*
+          if-no-files-found: error
+          retention-days: 1

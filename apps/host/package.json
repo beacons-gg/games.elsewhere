@@ -1,0 +1,29 @@
+{
+  "name": "@elsewhere/host",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Elsewhere SSH host: OpenTUI over SSH, custodial wallets in Postgres, one renderer per player.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@beaconsgg/identity": "^1.1.2",
+    "@beaconsgg/protocol-types": "^1.1.2",
+    "@elsewhere/game": "workspace:*",
+    "@elsewhere/player": "workspace:*",
+    "@elsewhere/screen": "workspace:*",
+    "@opentui/core": "^0.9.5",
+    "@opentui/react": "^0.9.5",
+    "@opentui/ssh": "^0.9.5",
+    "react": "^19.2.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/ssh2": "^1.15.6",
+    "ssh2": "^1.17.0"
+  }
+}

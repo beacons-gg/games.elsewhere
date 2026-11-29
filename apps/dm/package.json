@@ -1,0 +1,24 @@
+{
+  "name": "@elsewhere/dm",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Elsewhere dungeon master: a daemon that walks the world's characters, leaves supplies at night and pins the day's notice, so the world moves when nobody is in it.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@beaconsgg/geo": "^1.1.2",
+    "@beaconsgg/identity": "^1.1.2",
+    "@beaconsgg/protocol-types": "^1.1.2",
+    "@elsewhere/game": "workspace:*",
+    "@elsewhere/player": "workspace:*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@beaconsgg/client-sdk": "^1.1.2",
+    "socket.io-client": "^4.8.1"
+  }
+}
