@@ -1,0 +1,38 @@
+name: Something's wrong
+description: The game, or a host, doing something it shouldn't.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for telling us. **Never paste your 12 recovery words, or your player file (`player.json`).** A security problem goes in a private report instead (the Security tab, then Report a vulnerability).
+  - type: dropdown
+    id: how
+    attributes:
+      label: How do you play?
+      options:
+        - The download, on Windows
+        - The download, on a Mac
+        - The download, on Linux
+        - On a host, over ssh
+        - From a checkout (bun run play)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: "`elsewhere --version` (on a host, the host's address instead)."
+      placeholder: v0.2.0
+  - type: input
+    id: terminal
+    attributes:
+      label: Terminal
+      description: The terminal app (Windows Terminal, macOS Terminal, iTerm2, GNOME Terminal, Termius…) and, if you know it, its size.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what you saw instead. Where you were helps too (the place's name and the cell beside it, like `c290gnq`). A screenshot of the terminal helps a lot.
+    validations:
+      required: true

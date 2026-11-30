@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: How to play
+    url: https://github.com/beacons-gg/games.elsewhere#play
+    about: Getting the game running, walking, and backing up your account.
