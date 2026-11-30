@@ -6,10 +6,11 @@ open one to report a bug or to propose a change. Report a security problem in pr
 
 ## Reporting a bug
 
-Say how you play (the download, with its `elsewhere --version`, or over SSH), your system and
-terminal, what you did and what happened. A copy of the screen helps a lot.
+Open an issue with the bug form. It asks how you play (the download, with its
+`elsewhere --version`, or over SSH), your terminal, and what happened. A screenshot of the
+terminal helps a lot.
 
-Never put your twelve words (`phrase`), or your player file, in an issue.
+Never put your 12 recovery words (`settings`, then **P**), or your player file, in an issue.
 
 ## Proposing a change
 
@@ -20,7 +21,7 @@ goes to [beacons.gg](https://beacons.gg).
 
 ## Running it
 
-The [README](README.md#running-it-locally) says how to run the game against a Beacon server of
+The [README](README.md#develop) says how to run the game against a Beacon server of
 your own, and the docs in [`doc/`](doc) say how each part works. `bun run gate` runs every check
 CI runs: the typecheck, lint, format check and tests. The tests need no network.
 
@@ -28,10 +29,13 @@ CI runs: the typecheck, lint, format check and tests. The tests need no network.
 
 The maintainers work in these steps:
 
-1. The gate passes (`bun run gate`).
-2. A code review pass and a simplify pass, with their findings fixed.
-3. The docs that describe the change move with it.
-4. The change goes to `main`. A release is a `v*` tag, which builds the downloads
+1. The change is made on a branch off `main`.
+2. The gate passes (`bun run gate`).
+3. A code review pass and a simplify pass, with their findings fixed.
+4. The docs that describe the change move with it.
+5. The change goes up as a pull request. `main` takes changes only that way: CI's gate has to
+   pass, and the pull request is squashed into one commit.
+6. A release is a `v*` tag on `main`, which builds the downloads
    (`.github/workflows/release.yml`).
 
 ## License
