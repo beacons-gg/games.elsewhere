@@ -10,7 +10,7 @@ Elsewhere runs on [Beacon](https://beacons.gg), and it's also an example of buil
 
 ## Play
 
-The easiest way to play is on your own computer. Download Elsewhere for Windows, macOS or Linux from the [latest release](https://github.com/beacons-gg/games.elsewhere/releases/latest) and run it in a terminal. On Linux:
+The easiest way to play is on your own computer. Download Elsewhere for Windows, macOS or Linux from the [releases page](https://github.com/beacons-gg/games.elsewhere/releases) and run it in a terminal. On Linux:
 
 ```sh
 chmod +x elsewhere-linux-x64
