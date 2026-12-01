@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { fireOf, fireText, kindlingOf, warmedBy } from "../src/watchfire.js";
+import { fireOf, fireText, kindlingOf, WATCHFIRE_CLOCK, warmedBy } from "../src/watchfire.js";
+
+const policy = { ops: {}, ...WATCHFIRE_CLOCK };
 
 describe("watchfires", () => {
   test("warmth is who reacted on the kindling, one per account", () => {
@@ -21,10 +23,11 @@ describe("watchfires", () => {
   });
 
   test("a fire burns until its outAt, by the clock, and the text follows", () => {
-    const room = { state: { logs: 3, outAt: 1_800_000_000 } };
+    const room = { policy, state: { logs: 3, outAt: 1_800_000_000 } };
     expect(fireOf(room, 1_799_999_999_000)).toEqual({ logs: 3, burning: true, warmth: 0 });
     expect(fireOf(room, 1_800_000_000_000)).toEqual({ logs: 3, burning: false, warmth: 0 });
-    expect(fireOf({ state: {} }, 0)).toEqual({ logs: 0, burning: false, warmth: 0 });
+    // as the server gates it: no `outAt` yet is no move to ash
+    expect(fireOf({ policy, state: {} }, 0).burning).toBe(true);
     expect(fireText({ logs: 3, burning: true, warmth: 0 })).toContain("3 logs");
     expect(fireText({ logs: 1, burning: true, warmth: 1 })).toContain("a log on it");
     expect(fireText({ logs: 1, burning: true, warmth: 1 })).toContain("One pair of hands");

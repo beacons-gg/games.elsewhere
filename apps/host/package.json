@@ -10,8 +10,8 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@beaconsgg/identity": "^1.1.2",
-    "@beaconsgg/protocol-types": "^1.1.2",
+    "@beaconsgg/identity": "^1.3.1",
+    "@beaconsgg/protocol-types": "^1.3.1",
     "@elsewhere/game": "workspace:*",
     "@elsewhere/player": "workspace:*",
     "@elsewhere/screen": "workspace:*",

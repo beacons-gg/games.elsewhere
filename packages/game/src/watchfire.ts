@@ -5,26 +5,30 @@
  * placed in the fire's cell. Nothing is ever written to a fire; its policy opens its ops to its
  * own game alone.
  */
-import type { Room } from "@beaconsgg/protocol-types";
-import { stateMs } from "./puzzles.js";
+import { type Policy, type Room, roomPhase } from "@beaconsgg/protocol-types";
 
 /** Watchfire's game slug and the room type of a real fire, as its core declares them. */
 export const WATCHFIRE_GAME = "watchfire-door";
 export const WATCHFIRE_TYPE = "watchfire";
+/** A fire's clock, as Watchfire's policy sets it: `burning`, then `ash` at `outAt`. */
+export const WATCHFIRE_CLOCK = {
+  lifecycle: { phases: ["burning", "ash"], transitions: { ash: "outAt" } },
+} satisfies Pick<Policy, "lifecycle">;
 
 export interface Fire {
   /** How many logs are on it, by the server's own count. */
   logs: number;
-  /** Burning until `outAt`, by the clock; the stored phase lags until the fire's next op. */
+  /** Burning until `outAt`, by the clock, as the server gates ops; the stored phase lags behind. */
   burning: boolean;
   /** How many have warmed their hands at it, from any game. */
   warmth: number;
 }
 
 /** A fire as of a moment, from its room's state. */
-export function fireOf(room: Pick<Room, "state">, nowMs: number): Fire {
+export function fireOf(room: Pick<Room, "policy" | "state">, nowMs: number): Fire {
   const logs = typeof room.state.logs === "number" ? room.state.logs : 0;
-  return { logs, burning: nowMs < stateMs(room.state, "outAt"), warmth: warmedBy(room).length };
+  const burning = roomPhase(room, nowMs / 1000) === "burning";
+  return { logs, burning, warmth: warmedBy(room).length };
 }
 
 /** The reaction a warmed pair of hands leaves: Watchfire's own vocabulary, open to every game. */
