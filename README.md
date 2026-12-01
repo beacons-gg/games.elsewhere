@@ -1,4 +1,4 @@
-# Elsewhere
+[![Elsewhere: a co-op text adventure on the beacons.gg network](doc/images/header.png)](https://beacons.gg/games/elsewhere-mud)
 
 > The world is a dungeon. Seems like a good time to make soup.
 
@@ -10,7 +10,7 @@ It's a shared world. Things exist once, places keep what you leave in them, and 
 
 ![The game: a shore by day, the map with the players and characters nearby, a stray dog looking at your berries, and a troll seen three blocks away](doc/images/main.png)
 
-Elsewhere is built on [Beacon](https://beacons.gg), an open server network for games played at real places. It's both a playable game and an example of what can be built with Beacon.
+Elsewhere is built on [Beacon](https://beacons.gg), an open server network for games played at real places. It's both a playable game and an example of what can be built with Beacon. See [Elsewhere on beacons.gg](https://beacons.gg/games/elsewhere-mud).
 
 ## Play
 
