@@ -13,7 +13,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@beaconsgg/protocol-types": "^1.3.1",
+    "@beaconsgg/protocol-types": "^1.4.0",
     "@elsewhere/game": "workspace:*",
     "@elsewhere/player": "workspace:*",
     "@opentui/core": "^0.9.5",
@@ -21,7 +21,7 @@
     "react": "^19.2.0"
   },
   "devDependencies": {
-    "@beaconsgg/identity": "^1.3.1",
+    "@beaconsgg/identity": "^1.4.0",
     "@types/react": "^19.2.0"
   }
 }

@@ -29,7 +29,7 @@ services:
       retries: 10
 
   server:
-    image: ghcr.io/beacons-gg/beacon-server:v1.1.3
+    image: ghcr.io/beacons-gg/beacon-server:v1.3.0
     restart: unless-stopped
     depends_on:
       db:
@@ -91,7 +91,7 @@ services:
       retries: 10
 
   realm:
-    image: ghcr.io/beacons-gg/beacon-server:v1.1.3
+    image: ghcr.io/beacons-gg/beacon-server:v1.3.0
     restart: unless-stopped
     depends_on:
       realmdb:
