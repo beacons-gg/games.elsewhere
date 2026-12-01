@@ -8,10 +8,10 @@ the same `@elsewhere/player` package.
 
 A public key is required; there are no passwords and no key-less logins. The key's fingerprint maps
 to a row in the host's Postgres that holds the recovery phrase of a Beacon account, sealed with
-AES-256-GCM under `ELSEWHERE_SECRET`. The first login creates the account. `phrase` in the game
-reveals the phrase, so a player can move to another host or a native app. The settings screen (`settings`) holds the display name, the
-units, the map, the hint line, the picture (in color, in grays for a plain terminal, or off),
-and the phrase. `picture` opens the picture of the place as its own screen, as big as the
+AES-256-GCM under `ELSEWHERE_SECRET`. The first login creates the account. The settings screen
+(`settings`) holds the display name, the units, the map, the hint line, the picture (in color, in
+grays for a plain terminal, or off), and the phrase: **P** reveals it, so a player can move to
+another host or the download. `picture` opens the picture of the place as its own screen, as big as the
 terminal allows; the picture follows the cell's own hour and the day's weather, and shows what
 stands here (see [`world.md`](world.md), The picture). The pack screen (`i`) shows what the player
 carries, with a picture and the story of the chosen thing; `d` there drops it where they stand,

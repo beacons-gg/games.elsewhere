@@ -150,6 +150,7 @@ export {
 export {
   WATCHFIRE_GAME,
   WATCHFIRE_TYPE,
+  WATCHFIRE_CLOCK,
   WARM_KIND,
   type Fire,
   fireOf,
@@ -210,7 +211,6 @@ export {
   feedingType,
   eats,
   dietOf,
-  feedingStaleAt,
   feedingFresh,
   isFeedingOf,
   weekOf,

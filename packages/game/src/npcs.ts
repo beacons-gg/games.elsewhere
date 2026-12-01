@@ -6,7 +6,7 @@
  * are; they share this table, so a session names, shows and hears them as it does a character.
  */
 import { distanceMeters } from "@beaconsgg/geo";
-import type { Policy, ScoutSummary } from "@beaconsgg/protocol-types";
+import { type Policy, type Room, roomPhase, type ScoutSummary } from "@beaconsgg/protocol-types";
 import { ANIMALS, type AnimalName } from "./animals.js";
 import { cellCenter, exits, viewAround } from "./cells.js";
 import { deterministicUlid, GAME_SLUG } from "./ids.js";
@@ -313,14 +313,9 @@ export function feedingPolicy(npc: NpcName): Policy {
   };
 }
 
-/** When a feeding went or goes stale, in milliseconds, from what the server derived. */
-export function feedingStaleAt(feeding: { state: Record<string, unknown> }): number {
-  return stateMs(feeding.state, "staleAt");
-}
-
-/** Whether a feeding is still fresh at a moment, by the server's own timeline. */
-export function feedingFresh(feeding: { state: Record<string, unknown> }, nowMs: number): boolean {
-  return feedingStaleAt(feeding) > nowMs;
+/** Whether a feeding is still fresh at a moment, by the rule the server gates `contribute` with. */
+export function feedingFresh(feeding: Pick<Room, "policy" | "state">, nowMs: number): boolean {
+  return roomPhase(feeding, nowMs / 1000) === "fresh";
 }
 
 /** How long a character spends on each cell of its loop. About a walk. */

@@ -114,10 +114,11 @@ describe("npcs", () => {
     );
     expect(feedingUnique("dm", "me", t, "dog")).not.toBe(feedingUnique("dm", "you", t, "dog"));
     expect(feedingUnique("dm", "me", t, "dog")).not.toBe(feedingUnique("dm", "me", t, "troll"));
-    const fed = { state: { staleAt: 1_800_001_200 } };
+    const fed = { policy: feedingPolicy("dog"), state: { staleAt: 1_800_001_200 } };
     expect(feedingFresh(fed, 1_800_001_199_000)).toBe(true);
     expect(feedingFresh(fed, 1_800_001_200_000)).toBe(false);
-    expect(feedingFresh({ state: {} }, t)).toBe(false);
+    // as the server gates it: no `staleAt` yet is no move to stale
+    expect(feedingFresh({ policy: fed.policy, state: {} }, t)).toBe(true);
   });
 
   test("a feeding is the game's when its id is the one derived for its placer and time", () => {

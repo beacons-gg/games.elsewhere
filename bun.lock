@@ -17,15 +17,15 @@
       "name": "@elsewhere/dm",
       "version": "0.1.0",
       "dependencies": {
-        "@beaconsgg/geo": "^1.1.2",
-        "@beaconsgg/identity": "^1.1.2",
-        "@beaconsgg/protocol-types": "^1.1.2",
+        "@beaconsgg/geo": "^1.3.1",
+        "@beaconsgg/identity": "^1.3.1",
+        "@beaconsgg/protocol-types": "^1.3.1",
         "@elsewhere/game": "workspace:*",
         "@elsewhere/player": "workspace:*",
         "zod": "^4.6.7",
       },
       "devDependencies": {
-        "@beaconsgg/client-sdk": "^1.1.2",
+        "@beaconsgg/client-sdk": "^1.3.1",
         "socket.io-client": "^4.8.1",
       },
     },
@@ -33,8 +33,8 @@
       "name": "@elsewhere/host",
       "version": "0.1.0",
       "dependencies": {
-        "@beaconsgg/identity": "^1.1.2",
-        "@beaconsgg/protocol-types": "^1.1.2",
+        "@beaconsgg/identity": "^1.3.1",
+        "@beaconsgg/protocol-types": "^1.3.1",
         "@elsewhere/game": "workspace:*",
         "@elsewhere/player": "workspace:*",
         "@elsewhere/screen": "workspace:*",
@@ -54,7 +54,7 @@
       "name": "@elsewhere/play",
       "version": "0.1.0",
       "dependencies": {
-        "@beaconsgg/identity": "^1.1.2",
+        "@beaconsgg/identity": "^1.3.1",
         "@elsewhere/game": "workspace:*",
         "@elsewhere/player": "workspace:*",
         "@elsewhere/screen": "workspace:*",
@@ -71,9 +71,9 @@
       "name": "@elsewhere/game",
       "version": "0.1.0",
       "dependencies": {
-        "@beaconsgg/geo": "^1.1.2",
-        "@beaconsgg/jsonlogic-profile": "^1.1.2",
-        "@beaconsgg/protocol-types": "^1.1.2",
+        "@beaconsgg/geo": "^1.3.1",
+        "@beaconsgg/jsonlogic-profile": "^1.3.1",
+        "@beaconsgg/protocol-types": "^1.3.1",
         "@noble/hashes": "^1.8.0",
         "zod": "^4.6.7",
       },
@@ -82,10 +82,10 @@
       "name": "@elsewhere/player",
       "version": "0.1.0",
       "dependencies": {
-        "@beaconsgg/client-sdk": "^1.1.2",
-        "@beaconsgg/geo": "^1.1.2",
-        "@beaconsgg/identity": "^1.1.2",
-        "@beaconsgg/protocol-types": "^1.1.2",
+        "@beaconsgg/client-sdk": "^1.3.1",
+        "@beaconsgg/geo": "^1.3.1",
+        "@beaconsgg/identity": "^1.3.1",
+        "@beaconsgg/protocol-types": "^1.3.1",
         "@elsewhere/game": "workspace:*",
         "socket.io-client": "^4.8.1",
         "ulid": "^3.0.0",
@@ -96,7 +96,7 @@
       "name": "@elsewhere/screen",
       "version": "0.1.0",
       "dependencies": {
-        "@beaconsgg/protocol-types": "^1.1.2",
+        "@beaconsgg/protocol-types": "^1.3.1",
         "@elsewhere/game": "workspace:*",
         "@elsewhere/player": "workspace:*",
         "@opentui/core": "^0.9.5",
@@ -104,27 +104,27 @@
         "react": "^19.2.0",
       },
       "devDependencies": {
-        "@beaconsgg/identity": "^1.1.2",
+        "@beaconsgg/identity": "^1.3.1",
         "@types/react": "^19.2.0",
       },
     },
   },
   "packages": {
-    "@beaconsgg/client-sdk": ["@beaconsgg/client-sdk@1.1.2", "", { "dependencies": { "@beaconsgg/geo": "1.1.2", "@beaconsgg/identity": "1.1.2", "@beaconsgg/protocol-types": "1.1.2", "@beaconsgg/scout-interp": "1.1.2", "ulid": "^2.3.0" } }, "sha512-5i0uG+ayTKWARpKg3F8P2ybLu6ZNnH7MuX5TmY3NTIJR++0APfYGIx2UtcD1nsbnbcJeQs50ABb9giUu0XRNDw=="],
+    "@beaconsgg/client-sdk": ["@beaconsgg/client-sdk@1.3.1", "", { "dependencies": { "@beaconsgg/geo": "1.3.1", "@beaconsgg/identity": "1.3.1", "@beaconsgg/protocol-types": "1.3.1", "@beaconsgg/scout-interp": "1.3.1", "ulid": "^2.3.0" } }, "sha512-HkrUSqMkunoNJZD2eRmSGQ54t091LFIURh491IXoPMQ27bCxBl/J0yhm6mi8SrZOpljILVmMG+ELqNtvXaXfFg=="],
 
     "@beaconsgg/eslint-config": ["@beaconsgg/eslint-config@1.1.2", "", { "dependencies": { "@eslint/js": "^9.18.0", "eslint-config-prettier": "^9.1.0", "typescript-eslint": "^8.20.0", "yaml": "^2.9.0" }, "peerDependencies": { "eslint": "^9.18.0", "typescript": "^5.7.3" }, "bin": { "beacon-check-copy": "scripts/check-copy.mjs", "beacon-check-tier-gate": "scripts/check-tier-gate.mjs", "beacon-check-internal-refs": "scripts/check-internal-refs.mjs" } }, "sha512-pAOvLORVev5l2iQKQaZ/TUeZl1/YkXAFJaLnsvH/16QEGo+reBWznEUx1H5dA7FKrcZD9u6BcnaRRm9LPhWxAg=="],
 
-    "@beaconsgg/geo": ["@beaconsgg/geo@1.1.2", "", { "dependencies": { "@beaconsgg/protocol-types": "1.1.2", "ngeohash": "^0.6.3" } }, "sha512-nrrO83qhVQ4xoxjfV2bE0CnYHJQAMvzqTkBzUrJX5SyNFAVxYhALpEff2MU6LOYgjZwp16TkTYFwRPKx0JFFqg=="],
+    "@beaconsgg/geo": ["@beaconsgg/geo@1.3.1", "", { "dependencies": { "@beaconsgg/protocol-types": "1.3.1", "ngeohash": "^0.6.3" } }, "sha512-RytEAbFFOvIwEG0fYNaViTet/LeP6XfnpXp/tQnupcbB1sNaz06A4gliP0eXJa8g7RKYiNVLsiXgU1z8/PV5Pg=="],
 
-    "@beaconsgg/identity": ["@beaconsgg/identity@1.1.2", "", { "dependencies": { "@beaconsgg/protocol-types": "1.1.2", "@noble/ed25519": "^2.1.0", "@noble/hashes": "^1.6.0", "@scure/base": "^1.2.0", "@scure/bip39": "^1.5.0" } }, "sha512-Z5NIu+ofidlIwx8EfiScm1m7qJ0h5XTVJjAwwswGaYzBq6eUVJQXYpPJUrK8jiiRdJrqNrEu6jXrL27yxXQt2Q=="],
+    "@beaconsgg/identity": ["@beaconsgg/identity@1.3.1", "", { "dependencies": { "@beaconsgg/protocol-types": "1.3.1", "@noble/ed25519": "^2.1.0", "@noble/hashes": "^1.6.0", "@scure/base": "^1.2.0", "@scure/bip39": "^1.5.0" } }, "sha512-/lBxEWhpjWv8HmE3a6mub4xL3sq+2rPIfxZAU5G8ReeZFz1M7MjQv3mlJmxGPQkwoRPOI9XiBPYfvDY+Ow9qoQ=="],
 
-    "@beaconsgg/jsonlogic-profile": ["@beaconsgg/jsonlogic-profile@1.1.2", "", { "dependencies": { "@beaconsgg/protocol-types": "1.1.2", "json-logic-js": "^2.0.5" } }, "sha512-XNoFFiCaEZTNbJWNeHEeMQCCjfzg9iMphI/hSUdRyL40yBlugMvn8iC3ZSoMlf3WtEUKM8hgqH9A1TQ0NQwrYQ=="],
+    "@beaconsgg/jsonlogic-profile": ["@beaconsgg/jsonlogic-profile@1.3.1", "", { "dependencies": { "@beaconsgg/protocol-types": "1.3.1", "json-logic-js": "^2.0.5" } }, "sha512-W1TIczlmyIkU/YdrHBgZkSqt1JCaJSjoQ8C+EtaJ9+MzbQCe1WXd6hFcFYU7xlI2BxQz2LYOrclRkJgboG9yXg=="],
 
     "@beaconsgg/prettier-config": ["@beaconsgg/prettier-config@1.1.2", "", {}, "sha512-3ozQbl8oy0nv758ejhFICRD3Icrg3f6bdJkkK1zwyUoNOTi5qXJ/xp2SdqVKoA5Kkj7qmLwGIT/3pks5JmEb3w=="],
 
-    "@beaconsgg/protocol-types": ["@beaconsgg/protocol-types@1.1.2", "", { "dependencies": { "canonicalize": "^2.0.0" }, "peerDependencies": { "zod": "^4.6.7" } }, "sha512-9H0BJ6Lv7iqNFZDXXmJbedmrxNZzm2Z3o22nwjYNDzDSvyiXeGJ5DISm+uAWc2ln4j7yN2wuksKXyZYic8QQkQ=="],
+    "@beaconsgg/protocol-types": ["@beaconsgg/protocol-types@1.3.1", "", { "dependencies": { "canonicalize": "^2.0.0" }, "peerDependencies": { "zod": "^4.6.7" } }, "sha512-IsuHG+VzDY7WTEa2JGNeTl4U++ry/yEmfgOj1cLv8/HWScUOVI2swZt8VGIM8A6LCWD9e1Z/zwdQIRDRf9AmNA=="],
 
-    "@beaconsgg/scout-interp": ["@beaconsgg/scout-interp@1.1.2", "", { "dependencies": { "@beaconsgg/protocol-types": "1.1.2" } }, "sha512-anSeI4z0hT92eImc2fxs4edjdgOazJLyQN1WvuSiL7+cy2uo9mRsjwIL0ootSXjL3AVqPQ8KwCBG4mDHb16T3g=="],
+    "@beaconsgg/scout-interp": ["@beaconsgg/scout-interp@1.3.1", "", { "dependencies": { "@beaconsgg/protocol-types": "1.3.1" } }, "sha512-tl5yfNmx+rMeVZhSe+DD8X/Ld4Hp2DLfUYE+wvcUfwq4IX84jhavttY0OIgG1BFLdcdtMPDNUhludu0wPQFxvw=="],
 
     "@elsewhere/dm": ["@elsewhere/dm@workspace:apps/dm"],
 

@@ -17,24 +17,19 @@ import { spawnSchema } from "@elsewhere/player";
 import { io } from "socket.io-client";
 
 const SERVER = process.env.BEACON_URL ?? "http://localhost:3011";
-const LATEST_URL = "https://beacon-r2.northctrl.dev/us-west/latest.json";
+/** The volume's root: the server follows its `latest.json` to the newest version. */
+const VOLUME = "https://beacon-r2.northctrl.dev/us-west";
 /** Around the spawn, as the DM and the host take it (`ELSEWHERE_SPAWN`): Everett unless set. */
 const SPAWN = spawnSchema.parse(process.env.ELSEWHERE_SPAWN);
 const CATEGORIES = ["park", "nature", "landmark", "history", "culture", "wildlife"];
 const OPERATOR = "legal winner thank year wave sausage worth useful legal winner thank yellow";
 
-// The server wants the volume's version directory (it reads <url>/manifest.json); latest.json
-// names it.
-const res = await fetch(LATEST_URL);
-if (!res.ok) throw new Error(`${LATEST_URL}: ${res.status}`);
-const latest = (await res.json()) as { version: string };
-const volume = LATEST_URL.replace(/latest\.json$/, latest.version);
-
 const client = createClient({ game: GAME_SLUG, connect: io });
 const { origin } = await client.addServer(SERVER);
 const operator = walletFromMnemonic(OPERATOR);
+/** A signed admin op; a refusal throws, with its code. */
 const admin = <T>(op: string, path: string, params: Record<string, unknown>) =>
-  client.postSigned<T>(origin, path, operator, { op, params });
+  client.postSignedOrThrow<T>(origin, path, operator, { op, params });
 
 const area = encode(SPAWN, 4);
 const cells = [area, ...neighbors(area)];
@@ -42,21 +37,21 @@ const cells = [area, ...neighbors(area)];
 const { preview } = await admin<{ preview: PlaceAtlasPreview }>(
   "places.atlas.inspect",
   "/places/admin/atlas/inspect",
-  { url: volume },
+  { url: VOLUME },
 );
 
 const { snapshot } = await admin<{ snapshot: PlaceSnapshot }>(
   "places.atlas.import",
   "/places/admin/atlas/import",
   {
-    url: volume,
+    url: VOLUME,
     publisher: preview.publisher,
     cells,
     categories: CATEGORIES,
     options: { importPhotos: false, requireName: true },
   },
 );
-console.log(`importing ${cells.length} areas around the spawn from ${volume}`);
+console.log(`importing ${cells.length} areas around the spawn from ${VOLUME}`);
 
 for (let i = 0; i < 120; i++) {
   await new Promise((r) => setTimeout(r, 2000));

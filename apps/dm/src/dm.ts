@@ -17,7 +17,6 @@ import {
   DOOR_TYPE,
   feedingFresh,
   feedingType,
-  feedingStaleAt,
   doorIsOpen,
   HEARTH_TYPE,
   hearthIsLit,
@@ -345,10 +344,9 @@ export class DungeonMaster {
 
   /**
    * The dog follows whoever fed it last: the placer of the newest feeding of this DM's dog that
-   * holds food and is still fresh (its `staleAt`, derived by the server, against the clock
-   * here, which is what the server gates by), and it stays beside them while they are abroad
-   * and in the survey. Nothing is remembered here: a restart or a second DM reads the same
-   * feedings on the world server. Returns the name of the player followed, if any.
+   * holds food and is still fresh (its phase by the clock here, as the server gates it), and it
+   * stays beside them while they are abroad and in the survey. Nothing is remembered here: a
+   * restart or a second DM reads the same feedings on the world server. Returns the name of the player followed, if any.
    */
   private tendDog(
     feedings: readonly Feeding[],
@@ -358,7 +356,9 @@ export class DungeonMaster {
   ): string | undefined {
     if (!legs.has("dog")) return undefined;
     const dogs = feedings.filter((f) => f.npc === "dog").map((f) => f.room);
-    const newest = dogs.sort((a, b) => feedingStaleAt(b) - feedingStaleAt(a))[0];
+    const newest = dogs.sort(
+      (a, b) => stateMs(b.state, "placedAt") - stateMs(a.state, "placedAt"),
+    )[0];
     const friend = newest && survey.players.get(newest.placedBy);
     if (!friend) return undefined;
     const beside = scoutCell(friend);

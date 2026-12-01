@@ -6,6 +6,7 @@
  * several behind one client, each answering for its own origin.
  */
 import type { Wallet } from "@beaconsgg/identity";
+import { roomPhase } from "@beaconsgg/protocol-types";
 import type {
   DiscoveryResponse,
   GeocodeResult,
@@ -50,6 +51,7 @@ import {
   npcScoutConfig,
   npcUnique,
   rulePays,
+  WATCHFIRE_CLOCK,
   type CharacterName,
 } from "@elsewhere/game";
 import type { BeaconClient, MapHandle, ServerRef } from "../src/beacon.js";
@@ -60,18 +62,6 @@ import { roomId } from "../src/rooms.js";
 import { keepsMembers } from "../src/servers.js";
 
 export const SERVER: ServerRef = { origin: "http://fake", host: "fake", mailbox: true };
-
-/** The phase a lifecycle room is in at a moment: the last whose transition time has come. */
-function phaseOf(room: Room, nowMs: number): string | undefined {
-  const lifecycle = room.policy.lifecycle;
-  if (!lifecycle) return undefined;
-  let phase = lifecycle.phases[0];
-  for (const next of lifecycle.phases.slice(1)) {
-    const at = room.state[lifecycle.transitions[next] ?? ""];
-    if (typeof at === "number" && at * 1000 <= nowMs) phase = next;
-  }
-  return phase;
-}
 
 export class FakeBeacon implements BeaconClient {
   /** The clock rooms are stamped by. */
@@ -209,7 +199,7 @@ export class FakeBeacon implements BeaconClient {
         (rule.role === "contributor" && did in contributors) ||
         (Array.isArray(rule.role) && rule.role.includes(did)));
     if (!allowed) return { ok: false, error: "denied" };
-    if (rule.phase !== undefined && phaseOf(room, this.now()) !== rule.phase) {
+    if (rule.phase !== undefined && roomPhase(room, this.now() / 1000) !== rule.phase) {
       return { ok: false, error: "phase" };
     }
     const contents = (room.state.contents ?? []) as OpaqueItem[];
@@ -409,8 +399,11 @@ export class FakeBeacon implements BeaconClient {
       version: 1,
       location: cellCenter(cell),
       state,
-      // As Watchfire's fire policy: one op, the reaction, open to every game.
-      policy: { ops: { list: { role: "public" }, react: { role: "public", games: ["*"] } } },
+      // As Watchfire's fire policy: one op, the reaction, open to every game; ash at `outAt`.
+      policy: {
+        ops: { list: { role: "public" }, react: { role: "public", games: ["*"] } },
+        ...WATCHFIRE_CLOCK,
+      },
       placedBy: createWallet().account.did,
       game,
     };
