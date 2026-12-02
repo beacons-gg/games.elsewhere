@@ -23,14 +23,15 @@ chmod +x elsewhere-linux-x64
 ./elsewhere-linux-x64
 ```
 
-The downloads aren't signed yet, so macOS and Windows may ask you to approve them once. On macOS, run:
+The macOS and Windows downloads are signed. On macOS, open the zip, then run:
 
 ```sh
-chmod +x elsewhere-darwin-*
-xattr -d com.apple.quarantine elsewhere-darwin-*
+./elsewhere-darwin-arm64
 ```
 
-On Windows, choose **More info**, then **Run anyway**.
+On an Intel Mac, it's `elsewhere-darwin-x64`.
+
+On Windows, run `elsewhere-win32-x64.exe`. If Windows warns about a new download, choose **More info**, then **Run anyway**.
 
 Move with the arrow keys or `n`, `s`, `e`, and `w`. Type `?` to see the available commands. The game also has hints to help you figure out what to do next.
 
