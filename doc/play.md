@@ -140,8 +140,6 @@ publisher earns over the first downloads, so the first signed releases may still
 for a while. Signing also makes Defender's machine-learning flag far less likely, though a
 signature alone does not promise it.
 
-Once a signed release is out, the README's "aren't signed yet" paragraph comes out.
-
 ## Tests
 
 `bun test apps/play`: the player's file (where it lives per platform, the first run, a given
