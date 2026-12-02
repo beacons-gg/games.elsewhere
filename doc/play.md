@@ -81,17 +81,65 @@ bun run build:play --outfile dist/elsewhere
 ```
 
 `.github/workflows/release.yml` builds on Linux (x64 and arm64), macOS (arm64 and x64) and
-Windows (x64) when a `v*` tag is pushed, and attaches the executables to a GitHub release. Each
-executable has a `-THIRD-PARTY-NOTICES.txt` beside it, which the build writes: the license of
-every package inside it, OpenTUI's native library's dozen among them. The
-Windows build carries file details (title, publisher, description, version) and the icon in
+Windows (x64) when a `v*` tag is pushed, signs the macOS and Windows builds (see
+[Signing](#signing)), runs each with `--version` to see it starts, and attaches them to a GitHub
+release; run by hand from the Actions tab, it only keeps them as artifacts. The macOS builds go
+out zipped (`elsewhere-darwin-arm64.zip`), since a zip keeps the execute bit that a bare download
+loses. Each executable has a `-THIRD-PARTY-NOTICES.txt` beside it, which the build writes: the
+license of every package inside it, OpenTUI's native library's dozen among them. The Windows
+build carries file details (title, publisher, description, version) and the icon in
 `apps/play/assets/icon.ico` (the listing's icon, scaled with nearest-neighbor), since Defender's
-machine-learning check flags bare unsigned executables; it still flagged v0.1.0 as
-`Contebrew`, and signing (Azure Artifact Signing) is the lasting fix; run
-by hand from the Actions tab, it only keeps them as artifacts. The servers and the DM come from the repository variables
+machine-learning check flags bare unsigned executables; it still flagged v0.1.0 as `Contebrew`,
+and signing is the lasting fix. The servers and the DM come from the repository variables
 `ELSEWHERE_BUILT_SERVERS`, `ELSEWHERE_BUILT_ROOMS_ON`, `ELSEWHERE_BUILT_SEEN_ON`,
 `ELSEWHERE_BUILT_LOCKED_SWITCHES` and `ELSEWHERE_BUILT_DM_DID`, or repository secrets of the
 same names (none of them is secret; a variable wins where both are set).
+
+## Signing
+
+A build is signed where its secrets are set, and goes out unsigned where they are not, with a
+warning on the release run; a fork builds as before. Each signed build is checked (the signature
+verified, the executable run) before it is uploaded.
+
+**macOS: Developer ID and notarization.** This needs the Apple Developer Program ($99 a year),
+enrolled as NorthCtrl LLC (an organization needs its D-U-N-S number).
+
+1. In the developer account, under Certificates, make a **Developer ID Application** certificate
+   (only the Account Holder can; its private key is made on the Mac that asks for it), and export
+   it from Keychain Access as a `.p12` with a password.
+2. Set the repository secrets `APPLE_CERTIFICATE_P12` to `base64 -i cert.p12` and
+   `APPLE_CERTIFICATE_PASSWORD` to its password.
+3. In App Store Connect, under Users and Access, Integrations, make a team API key with the
+   Developer role. Set `APPLE_API_KEY` to the contents of its `.p8` file, `APPLE_API_KEY_ID` to
+   its key ID and `APPLE_API_ISSUER` to the issuer ID shown above the keys.
+
+The executable is signed under the hardened runtime with the entitlements in
+`apps/play/entitlements.plist` (JavaScriptCore's JIT, and loading OpenTUI's library, which is
+written out at run time), then zipped and sent to Apple's notary service, and the release waits
+for Apple to accept it. Apple cannot staple its acceptance to a bare executable, so a Mac checks
+online the first time the game is opened; after that, macOS asks only whether to open something
+downloaded from the internet.
+
+**Windows: Azure Artifact Signing.** About $10 a month for the Basic tier. Microsoft validates
+NorthCtrl LLC as the publisher, and the certificate it signs with stays in Azure.
+
+1. In an Azure subscription, make an Artifact Signing account. Note its region's endpoint (for
+   East US, `https://eus.codesigning.azure.net/`).
+2. Under the account, request identity validation for NorthCtrl LLC (Public Trust), and once it
+   passes, make a Public Trust certificate profile.
+3. In Microsoft Entra ID, register an app, give it a client secret, and give it the
+   **Artifact Signing Certificate Profile Signer** role on the signing account.
+4. Set the repository secrets `AZURE_TENANT_ID`, `AZURE_CLIENT_ID` and `AZURE_CLIENT_SECRET`, and
+   the repository variables `AZURE_SIGNING_ENDPOINT`, `AZURE_SIGNING_ACCOUNT` (the account's
+   name) and `AZURE_SIGNING_PROFILE` (the profile's).
+
+The client secret expires (two years at most), and signing fails once it does: make a new one
+and set it again. SmartScreen trusts a signed download by its publisher's reputation, which a new
+publisher earns over the first downloads, so the first signed releases may still be warned of
+for a while. Signing also makes Defender's machine-learning flag far less likely, though a
+signature alone does not promise it.
+
+Once a signed release is out, the README's "aren't signed yet" paragraph comes out.
 
 ## Tests
 
