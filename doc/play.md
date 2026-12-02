@@ -97,8 +97,9 @@ same names (none of them is secret; a variable wins where both are set).
 
 ## Signing
 
-A build is signed where its secrets are set, and goes out unsigned where they are not, with a
-warning on the release run; a fork builds as before. Each signed build is checked (the signature
+A build is signed where its secrets are set (for Windows, the certificate profile's variable
+too), and goes out unsigned where they are not, with a warning on the release run; a fork builds
+as before. Each signed build is checked (the signature
 verified, the executable run) before it is uploaded.
 
 **macOS: Developer ID and notarization.** This needs the Apple Developer Program ($99 a year),

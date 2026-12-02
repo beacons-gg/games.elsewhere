@@ -63,9 +63,10 @@ jobs:
           - { name: win32-x64, runner: windows-2025 }
     env:
       ELSEWHERE_BUILT_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || github.sha }}
-      # What this runner signs: its platform, and only where the secrets for it are set.
+      # What this runner signs: its platform, and only where the secrets for it are set. Windows
+      # also waits for the certificate profile, which Azure makes only once validation passes.
       SIGN_MACOS: ${{ startsWith(matrix.name, 'darwin') && secrets.APPLE_CERTIFICATE_P12 != '' }}
-      SIGN_WINDOWS: ${{ matrix.name == 'win32-x64' && secrets.AZURE_CLIENT_SECRET != '' }}
+      SIGN_WINDOWS: ${{ matrix.name == 'win32-x64' && secrets.AZURE_CLIENT_SECRET != '' && vars.AZURE_SIGNING_PROFILE != '' }}
       BIN: dist/elsewhere-${{ matrix.name }}${{ matrix.name == 'win32-x64' && '.exe' || '' }}
     steps:
       - uses: actions/checkout@v4
