@@ -42,6 +42,9 @@ import {
   type Recipe,
   type Tally,
   type PackProgress,
+  isNewInPack,
+  PACK_NEW_MS,
+  sortPack,
 } from "@elsewhere/game";
 import { arrivalOf, nameOf, presenceOf } from "../people.js";
 import { Arriving } from "./Arriving.js";
@@ -576,6 +579,26 @@ export function App({
     return () => clearTimeout(ready);
   }, [session, now]);
 
+  // The things marked new in the pack: the clock ticks slowly, so it ticks again as the first
+  // of them stops being new, while the pack is open.
+  const fresh = useMemo(
+    () =>
+      new Set(
+        pack
+          .filter((item) => isNewInPack(session.packArrivedAt(item.unique), now))
+          .map((item) => item.unique),
+      ),
+    [session, pack, now],
+  );
+  useEffect(() => {
+    if (screen !== "inventory" || fresh.size === 0) return;
+    const ends = Math.min(
+      ...[...fresh].map((unique) => (session.packArrivedAt(unique) ?? 0) + PACK_NEW_MS),
+    );
+    const done = setTimeout(() => setNow(Date.now()), Math.max(0, ends - Date.now()) + 50);
+    return () => clearTimeout(done);
+  }, [session, screen, fresh]);
+
   useEffect(() => {
     /** "a block north", from where the player stands as of the last move. */
     const fromHere = (cell: string) => whereaboutsText(whereabouts(cellRef.current ?? cell, cell));
@@ -719,7 +742,7 @@ export function App({
           }
           break;
         case "pack":
-          setPack(event.items);
+          setPack(sortPack(event.items));
           break;
         case "log":
           say(event.text);
@@ -921,7 +944,7 @@ export function App({
   /** Open the pack screen, fresh from the server, its first thing chosen, to give to whoever. */
   const openPack = useCallback(
     async (to?: Taker) => {
-      const items = await session.inventory();
+      const items = sortPack(await session.inventory());
       // for the pot, the first thing that would go in it
       setChosen(to === "pot" ? Math.max(0, items.findIndex(isIngredient)) : 0);
       setPackTo(to);
@@ -1626,6 +1649,7 @@ export function App({
     return (
       <Inventory
         items={pack}
+        fresh={fresh}
         selected={selected}
         progress={packSize}
         note={log.at(-1)}
