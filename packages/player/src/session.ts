@@ -1262,8 +1262,36 @@ export class PlayerSession {
     const fresh = await this.world.resolve(pack.id);
     if (fresh) this.pack = fresh;
     const items = objectsIn<OpaqueItem>(this.pack ?? pack);
-    this.emit({ type: "pack", items });
+    this.packChanged(items);
     return items;
+  }
+
+  /**
+   * When each thing now in the pack came into it, as this session first saw it there: what was
+   * in it at the session's first look counts as old. Things that leave are forgotten, so one that
+   * comes back is new again.
+   */
+  private readonly packArrivals = new Map<string, number>();
+  private packLooked = false;
+
+  /** When a thing in the pack came into it, by the session's clock; undefined for an old one. */
+  packArrivedAt(unique: string): number | undefined {
+    const at = this.packArrivals.get(unique);
+    return at === 0 ? undefined : at;
+  }
+
+  /** The pack's things changed: note what came in, forget what left, and say so. */
+  private packChanged(items: OpaqueItem[]): void {
+    const now = this.packLooked ? this.now() : 0;
+    const held = new Set(items.map((i) => i.unique));
+    for (const unique of this.packArrivals.keys()) {
+      if (!held.has(unique)) this.packArrivals.delete(unique);
+    }
+    for (const unique of held) {
+      if (!this.packArrivals.has(unique)) this.packArrivals.set(unique, now);
+    }
+    this.packLooked = true;
+    this.emit({ type: "pack", items });
   }
 
   /**
@@ -1741,7 +1769,7 @@ export class PlayerSession {
       version,
       state: { ...pack.state, contents: change(list(pack.state.contents)) },
     };
-    this.emit({ type: "pack", items: objectsIn(this.pack) });
+    this.packChanged(objectsIn(this.pack));
   }
 
   /** Read a room here again, never going back in version, and say it changed. */

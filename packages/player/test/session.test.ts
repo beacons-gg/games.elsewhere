@@ -33,6 +33,7 @@ import {
   doorwaySpec,
   DOOR_HOLD_WEEKS,
   LINK_CLASS,
+  PACK_START,
 } from "@elsewhere/game";
 import { canHangPot, PlayerSession } from "../src/session.js";
 import {
@@ -527,12 +528,17 @@ describe("objects", () => {
     expect(taken?.unique).toBe(first.unique);
     expect(s.objectsHere().map((o) => o.unique)).not.toContain(first.unique);
     expect((await s.inventory()).map((o) => o.unique)).toContain(first.unique);
+    // what came in this session is new; the starter, there at the first look, is not
+    expect(s.packArrivedAt(first.unique)).toBeNumber();
+    const [lantern] = (await s.inventory()).filter((o) => o.birth.kind === "lantern");
+    expect(s.packArrivedAt(lantern!.unique)).toBeUndefined();
     const dropped = await s.drop(first.unique);
     expect(dropped !== "full" && dropped?.unique).toBe(first.unique);
     expect((await s.inventory()).map((o) => o.unique)).not.toContain(first.unique);
     expect(s.objectsHere().map((o) => o.unique)).toContain(first.unique);
-    // the ops' results were applied locally: only the two inventory() calls read anything
-    expect(beacon.calls.filter((c) => c.startsWith("resolve:")).length - reads).toBe(2);
+    expect(s.packArrivedAt(first.unique)).toBeUndefined(); // gone, and forgotten
+    // the ops' results were applied locally: only the inventory() calls read anything
+    expect(beacon.calls.filter((c) => c.startsWith("resolve:")).length - reads).toBe(3);
     expect(packs).toContain(2);
     expect(packs.at(-1)).toBe(1);
     await s.close();
@@ -563,18 +569,19 @@ describe("objects", () => {
     await s.enter(HERE);
     const roomId = s.location?.room.id;
     if (!roomId) throw new Error("not arrived");
-    // eight stones lying here; the pack holds eight and already has the lantern
-    for (let i = 0; i < 8; i++) {
-      const stone = mintObject(createWallet(), `0000000000000000000000000${i}`, "stone", HERE);
+    // as many stones lying here as the pack holds, which already has the lantern
+    for (let i = 0; i < PACK_START; i++) {
+      const unique = `0000000000000000000000000${i.toString(36)}`;
+      const stone = mintObject(createWallet(), unique, "stone", HERE);
       await beacon.sendOp("", createWallet(), roomId, "add", { item: stone });
     }
     await s.enter(HERE); // re-read the room
-    for (let i = 0; i < 7; i++) expect(await s.take("stone")).not.toBeNull();
-    expect(await s.inventory()).toHaveLength(8);
+    for (let i = 0; i < PACK_START - 1; i++) expect(await s.take("stone")).not.toBeNull();
+    expect(await s.inventory()).toHaveLength(PACK_START);
     await expect(s.take("stone")).rejects.toMatchObject({ code: "full" });
     const room = beacon.rooms.get(roomId);
     if (!room) throw new Error("room missing");
-    expect(objectsIn(room)).toHaveLength(1); // the eighth stone went back
+    expect(objectsIn(room)).toHaveLength(1); // the last stone went back
     await s.close();
   });
 });
@@ -1241,16 +1248,17 @@ describe("the pack's size", () => {
     });
     const tally: string[] = [];
     a.on((e) => e.type === "counted" && tally.push(`${e.kind}:${e.pack.slots}`));
-    await a.enter(HERE); // a discovery: the hundredth, which buys the ninth slot
-    expect(tally).toEqual(["discovered:9"]);
-    expect(a.packProgress.slots).toBe(9);
-    // fill it: the lantern and eight stones; the ninth stone is one too many
-    for (let i = 0; i < 8; i++) await pocket(beacon, a, "stone");
-    const ninth = aThingAt(HERE, "stone", 9);
-    await beacon.sendOp("", createWallet(), a.location!.room.id, "add", { item: ninth });
+    await a.enter(HERE); // a discovery: the hundredth, which buys a slot
+    const slots = PACK_START + 1;
+    expect(tally).toEqual([`discovered:${slots}`]);
+    expect(a.packProgress.slots).toBe(slots);
+    // fill it: the lantern and a stone for every other slot; one stone more is one too many
+    for (let i = 0; i < slots - 1; i++) await pocket(beacon, a, "stone");
+    const over = aThingAt(HERE, "stone", slots);
+    await beacon.sendOp("", createWallet(), a.location!.room.id, "add", { item: over });
     await a.enter(HERE);
     await expect(a.take("stone")).rejects.toMatchObject({ code: "full" });
-    expect((await a.inventory()).length).toBe(9);
+    expect((await a.inventory()).length).toBe(slots);
     await a.close();
   });
 });

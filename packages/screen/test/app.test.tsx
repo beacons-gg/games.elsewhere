@@ -308,16 +308,23 @@ describe("App", () => {
     await s.mockInput.typeText("i");
     s.mockInput.pressEnter();
     const packScreen = await s.settle((f) => f.includes("YOUR PACK"));
-    expect(packScreen).toContain("2 of 8 slots");
+    expect(packScreen).toContain("2 of 12 slots");
     expect(packScreen).toContain("▸ ⚲ a brass lantern");
-    expect(packScreen).toContain("● a smooth stone");
+    expect(packScreen).toContain("● a smooth stone new");
+    expect(packScreen).not.toContain("a brass lantern new"); // in the pack before this session
     expect(packScreen).toContain("dented");
+    // sorted by type, under a heading per group: the lantern a tool, the stone a keepsake
+    const lines = packScreen.split("\n");
+    const at = (text: string) => lines.findIndex((l) => l.includes(text));
+    expect(at("Tools")).toBeLessThan(at("a brass lantern"));
+    expect(at("a brass lantern")).toBeLessThan(at("Keepsakes"));
+    expect(at("Keepsakes")).toBeLessThan(at("a smooth stone"));
     s.mockInput.pressKey("ARROW_DOWN");
     await s.settle((f) => f.includes("▸ ● a smooth stone") && f.includes("worn smooth"));
     // d drops the chosen row, and the pack screen says so itself
     s.mockInput.pressKey("d");
     const dropped = await s.settle((f) => f.includes("You leave a smooth stone here."));
-    expect(dropped).toContain("1 of 8 slots");
+    expect(dropped).toContain("1 of 12 slots");
     expect(dropped).toContain("▸ ⚲ a brass lantern");
     expect(dropped).not.toContain("● a smooth stone");
     s.mockInput.pressKey("d");
@@ -520,13 +527,13 @@ describe("App", () => {
     const s = await screen(new FakeBeacon(), HERE, undefined, { ...emptyTally(), discovered: 99 });
     await s.settle((f) => f.includes("Exits"));
     // arriving placed the start cell: a discovery, said as the pack growing
-    await s.settle((f) => f.includes("Your pack has grown. It holds 9 things now."));
+    await s.settle((f) => f.includes("Your pack has grown. It holds 13 things now."));
     expect(s.tallyKept.at(-1)).toMatchObject({ discovered: 100 });
     await s.mockInput.typeText("i");
     s.mockInput.pressEnter();
     const pack = await s.settle((f) => f.includes("YOUR PACK"));
-    expect(pack).toContain("1 of 9 slots");
-    expect(pack).toContain("2 stitches to the next slot");
+    expect(pack).toContain("1 of 13 slots");
+    expect(pack).toContain("1 stitch to the next slot");
     s.mockInput.pressKey("q");
     await s.settle((f) => f.includes("Exits"));
     await s.session.close();
@@ -889,7 +896,7 @@ describe("App", () => {
     await s.mockInput.typeText("give");
     s.mockInput.pressEnter();
     await s.settle((f) => f.includes("YOUR PACK") && f.includes("[enter] give it"));
-    s.mockInput.pressKey("ARROW_DOWN");
+    // things to cook sort before tools: the mushroom comes first
     await s.settle((f) => /▸ . a brown mushroom/.test(f));
     s.mockInput.pressEnter();
     const dish = dishName(hearth);

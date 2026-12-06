@@ -282,9 +282,9 @@ line out over midnight is not the new day's first cast.
 A player's pack is a Beacon room of their own, placed with their first step, whose policy lets
 only them put things in or take them out. Its capacity is signed into the room when it is placed
 and cannot change after, so the room is placed at the most a pack ever holds (`PACK_CAPACITY`, 30)
-and the game keeps to the size the player has bought: eight to begin with (`PACK_START`), one more
-each time their stitches pay the next slot's cost, which rises with every slot (`slotCost`: 1, 2,
-3, 4, 6, 8 ... 52 for the last, about 490 in all, roughly three months of daily play). Stitches
+and the game keeps to the size the player has bought: twelve to begin with (`PACK_START`), one
+more each time their stitches pay the next slot's cost, which rises as the pack grows (`slotCost`:
+1, 1, 2, 2, 3, 4 ... 20 for the last, about 155 in all, roughly a month of daily play). Stitches
 are earned by doing, at a rate per kind (`STITCH_RATE`): hands warmed and a riddle answered earn
 one each, a feast earns two, and the rest earn one every so many times, every second door, every
 third bowl or trade, every fifth fish, every hundredth cell of new ground (a cell is about 150 m
@@ -294,6 +294,13 @@ goes; the tally lives with the player's settings (the host's row, the local clie
 and anything that lands in the pack keep to the bought size, with the rest falling at the player's
 feet as a full room's would; like the day's casts, this is the game's rule and not the server's,
 which a cooperative world can bear.
+
+The pack screen (`i`) lists its things sorted by type (`sortPack`): soup, the best first, then
+things to cook, keys and coins, tools, keepsakes, and anything the game does not know, each group
+under a heading (`PACK_GROUPS`). A thing that came into the pack in the last two minutes is marked
+new (`PACK_NEW_MS`). Nothing on the server says when a thing came in, so the session notes when it
+first sees each one (`packArrivedAt`): what was in the pack at its first look counts as old, and a
+thing that leaves and comes back is new again.
 
 ## Watchfires
 

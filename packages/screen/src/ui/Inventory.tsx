@@ -1,6 +1,7 @@
 /**
- * The pack, as its own screen: a slot bar, a row per thing, a picture of the chosen one with its
- * description and who made it. The arrows choose; Enter or `g` gives it to whoever here would
+ * The pack, as its own screen: a slot bar, a row per thing, sorted by type under a heading per
+ * group, with what came in the last two minutes marked new, and a picture of the chosen one with
+ * its description and who made it. The arrows choose; Enter or `g` gives it to whoever here would
  * take it (the pot of a hearth too), asking who when more than one would, or, opened by `cook`,
  * puts it in the pot; `d` drops it where you stand. The history is not
  * on this screen, so its last line is.
@@ -12,13 +13,18 @@ import {
   describeObject,
   objectKindOf,
   objectName,
+  PACK_GROUP_NAMES,
+  packGroupOf,
   type PackProgress,
 } from "@elsewhere/game";
 import { type HistoryLine, Note } from "./History.js";
 import { Keys, Pointer } from "./Keys.js";
 
 export interface InventoryProps {
+  /** What the pack holds, sorted by type (`sortPack`). */
   items: readonly OpaqueItem[];
+  /** The things come into the pack lately, by id, marked new. */
+  fresh: ReadonlySet<string>;
   selected: number;
   /** How many things the pack holds now, and how many stitches the next slot wants. */
   progress: PackProgress;
@@ -47,7 +53,18 @@ function glyphOf(item: OpaqueItem): string {
   return kind ? OBJECTS[kind].glyph : "?";
 }
 
-export function Inventory({ items, selected, progress, note, cols, toWhom, verb }: InventoryProps) {
+const NEW_TAG = " new";
+
+export function Inventory({
+  items,
+  fresh,
+  selected,
+  progress,
+  note,
+  cols,
+  toWhom,
+  verb,
+}: InventoryProps) {
   const { slots, next } = progress;
   const chosen = items[selected];
   const kind = chosen ? objectKindOf(chosen.birth) : undefined;
@@ -59,7 +76,7 @@ export function Inventory({ items, selected, progress, note, cols, toWhom, verb 
   const listWidth = Math.min(
     LIST_MAX,
     Math.floor(cols / 2),
-    Math.max(LIST_MIN, ...lines.map((l) => l.length + 3)),
+    Math.max(LIST_MIN, ...lines.map((l) => l.length + 3 + NEW_TAG.length)),
   );
   return (
     <box
@@ -88,14 +105,24 @@ export function Inventory({ items, selected, progress, note, cols, toWhom, verb 
           {used === 0 ? (
             <text fg="#7a7a7a">Nothing but lint.</text>
           ) : (
-            items.map((item, i) => {
+            items.flatMap((item, i) => {
               const on = i === selected;
-              return (
+              const group = packGroupOf(item);
+              const prev = items[i - 1];
+              const heading =
+                !prev || packGroupOf(prev) !== group ? (
+                  <text key={`group:${group}`} fg="#7a7a7a" wrapMode="none">
+                    {PACK_GROUP_NAMES[group]}
+                  </text>
+                ) : null;
+              const row = (
                 <text key={item.unique} wrapMode="none">
                   <Pointer on={on} />
                   <span fg={on ? "#fff" : "#ddd"}>{lines[i]}</span>
+                  {fresh.has(item.unique) ? <span fg="#7fd67f">{NEW_TAG}</span> : null}
                 </text>
               );
+              return heading ? [heading, row] : [row];
             })
           )}
         </box>

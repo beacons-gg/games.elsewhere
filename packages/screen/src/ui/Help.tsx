@@ -196,7 +196,7 @@ const WORLD: [string, readonly string[]][] = [
     [
       `It starts with ${PACK_START} slots and grows to ${PACK_CAPACITY}.`,
       "What you do earns stitches: hands warmed, a riddle answered, a feast, new ground, fish, bowls, doors and trades.",
-      "Each slot costs more stitches than the last.",
+      "Each slot costs as many stitches as the last, or more.",
     ],
   ],
   [
