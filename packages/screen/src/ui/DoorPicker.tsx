@@ -79,7 +79,7 @@ export function DoorPicker({ onPick, onSearch, onBack }: DoorPickerProps) {
   return (
     <PickerFrame
       title="THROUGH THE DOOR"
-      intro="Nobody has been through this door this week: where it leads is yours to choose, for everyone after you until the week turns. Type a few letters of a city and it is found; a region or country after a comma tells one from another, as in Portland, Oregon, United States."
+      intro="Nobody has been through this door lately: where it leads is yours to choose, for everyone after you, for a month or more. Type a few letters of a city and it is found; a region or country after a comma tells one from another, as in Portland, Oregon, United States."
       prompt="to> "
       placeholder="Portland, Oregon, United States"
       onInput={setQuery}

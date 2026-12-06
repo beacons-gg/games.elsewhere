@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import {
   ANIMAL_NAMES,
+  ANIMAL_ROAM_CELLS,
   ANIMAL_START_CELLS,
+  ANIMALS_PER_AREA,
   ANIMALS,
   animalArea,
   animalStart,
@@ -11,18 +13,18 @@ import {
 import { cellCenter, cellOf, DIRECTIONS, exits, step } from "../src/cells.js";
 import { GAME_SLUG } from "../src/ids.js";
 import { isAnimal, NPCS, npcOf, npcScoutConfig } from "../src/npcs.js";
-import { gridOffset } from "../src/orientation.js";
+import { cellsApart, gridOffset } from "../src/orientation.js";
 
 const HERE = cellOf({ lat: 47.979, lng: -122.2021 });
 
 describe("animals", () => {
-  test("an area has the same two all week, new ones the next", () => {
+  test("an area has the same few all week, new ones the next", () => {
     const area = animalArea(HERE);
     expect(area).toHaveLength(5);
     const these = animalsOf("dm", area, 3000);
-    expect(these).toHaveLength(2);
+    expect(these).toHaveLength(ANIMALS_PER_AREA);
     expect(animalsOf("dm", area, 3000)).toEqual(these);
-    expect(new Set(these.map((a) => a.unique)).size).toBe(2);
+    expect(new Set(these.map((a) => a.unique)).size).toBe(ANIMALS_PER_AREA);
     for (const a of these) expect(ANIMAL_NAMES).toContain(a.kind);
     expect(animalsOf("dm", area, 3001).map((a) => a.unique)).not.toEqual(
       these.map((a) => a.unique),
@@ -42,7 +44,7 @@ describe("animals", () => {
     expect(isAnimal("troll")).toBe(false);
   });
 
-  test("it starts a good walk from the player", () => {
+  test("it starts a short walk from the player", () => {
     for (let i = 0; i < 50; i++) {
       const start = animalStart(`0ANIMAL${String(i).padStart(19, "0")}`, HERE);
       const { rows, cols } = gridOffset(HERE, start);
@@ -72,5 +74,23 @@ describe("animals", () => {
     let far = cellOf(cellCenter(animal.area));
     for (let i = 0; i < 40; i++) far = step(far, "north");
     expect(animalStep(animal, far, step(far, "south"), 7)).toBe(step(far, "south"));
+  });
+
+  test("wandered off from the nearest player, it mostly heads back their way", () => {
+    const [animal] = animalsOf("dm", animalArea(HERE), 3000);
+    if (!animal) throw new Error("no animal");
+    let at = HERE;
+    for (let i = 0; i < 12; i++) at = step(at, "east");
+    let cameFrom = step(at, "west");
+    let nearest = Infinity;
+    for (let turn = 0; turn < 60; turn++) {
+      const next = animalStep(animal, at, cameFrom, turn, HERE);
+      cameFrom = at;
+      at = next;
+      if (turn > 20) nearest = Math.min(nearest, cellsApart(at, HERE));
+    }
+    // it came back within its roam, and stays about it
+    expect(cellsApart(at, HERE)).toBeLessThan(ANIMAL_ROAM_CELLS + 4);
+    expect(nearest).toBeLessThanOrEqual(ANIMAL_ROAM_CELLS + 1);
   });
 });

@@ -244,13 +244,13 @@ const THROUGH_TEXT = {
   jammed: "The door opens onto nothing you can name. It will lead somewhere again next week.",
   unknown: "No city by that name is known. Try: through Portland, Oregon",
 } as const;
-/** Where an open door leads this week, said. */
+/** Where an open door leads, said. */
 function leadsText(leads: DoorLeads): string {
   if (leads === "jammed") return THROUGH_TEXT.jammed;
   if (leads === "unchosen") {
-    return "Nobody has gone through it yet. The first through chooses where it leads, for everyone, until the week turns.";
+    return "Nobody has gone through it yet. The first through chooses where it leads, for everyone, for a month or more.";
   }
-  return `This week it leads to ${leads.label}.`;
+  return `It leads to ${leads.label}.`;
 }
 
 /** What taking a bowl from a stand did, said. */
@@ -943,8 +943,8 @@ export function App({
             const h = session.location;
             if (!h) break;
             if (h.door && /\bdoor(s|way)?\b/i.test(cmd.what ?? "")) {
-              // the door here: what the scene says, and where it leads this week; last week's
-              // open door is locked, as `through` finds it
+              // the door here: what the scene says, and where it leads; a stale door is
+              // locked, as `through` finds it
               const leads = await session.doorLeads();
               if (!leads) say(THROUGH_TEXT.locked);
               else {
@@ -1387,7 +1387,7 @@ export function App({
     }
     say(
       went.chose
-        ? `You choose ${went.label} and step through. The door leads there for everyone until the week turns.`
+        ? `You choose ${went.label} and step through. The door leads there for everyone for a month or more.`
         : "You step through the door, and come out somewhere else.",
     );
     say(elsewhereText(went.label));

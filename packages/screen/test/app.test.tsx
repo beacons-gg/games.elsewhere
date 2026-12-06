@@ -819,7 +819,7 @@ describe("App", () => {
     await next.settle((f) => f.includes("Exits"));
     await next.mockInput.typeText("look at the door");
     next.mockInput.pressEnter();
-    const seen = await next.settle((f) => f.includes("This week it leads to Portland, Oregon"));
+    const seen = await next.settle((f) => f.includes("It leads to Portland, Oregon"));
     expect(seen).toContain("The iron door stands open");
     await next.session.close();
     await next.dispose();

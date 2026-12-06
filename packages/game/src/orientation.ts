@@ -58,6 +58,12 @@ export function gridOffset(from: string, to: string): { rows: number; cols: numb
   };
 }
 
+/** How many cells apart two cells are, center to center, along the grid's longer way. */
+export function cellsApart(from: string, to: string): number {
+  const { rows, cols } = gridOffset(from, to);
+  return Math.max(Math.abs(rows), Math.abs(cols));
+}
+
 /**
  * How far and which way another cell lies, center to center, so the count agrees with the grid:
  * an exit is always exactly a block away.
@@ -65,10 +71,9 @@ export function gridOffset(from: string, to: string): { rows: number; cols: numb
 export function whereabouts(from: string, to: string): Whereabouts {
   const here = cellCenter(from);
   const there = cellCenter(to);
-  const { rows, cols } = gridOffset(from, to);
   const unwrapped = { lat: there.lat, lng: here.lng + wrapLng(there.lng - here.lng) };
   return {
-    blocks: Math.round(Math.max(Math.abs(rows), Math.abs(cols))),
+    blocks: Math.round(cellsApart(from, to)),
     meters: distanceMeters(here, unwrapped),
     direction: compassPoint(here, unwrapped),
   };

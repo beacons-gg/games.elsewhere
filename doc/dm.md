@@ -50,14 +50,15 @@ could make, and the board it writes on is a room whose policy names its account.
    quarter of the world (eight of the 32 one-letter geohash cells), so all of it every four
    rounds, and the areas players were in last round with those beside them, so one who walks on
    is not lost. The look is one discovery query of scouts per server, at most 256 cells. In each
-   area (a precision 5 cell, about 5 km) with a player in it, the DM keeps two animals
-   (`animalsOf`: the same two all week, of kinds at home at the area's center). One new to the
-   map starts 15 to 25 cells from the player (`animalStart`); each round every animal steps a
-   cell, mostly straight on (`animalStep`), and turns back once it is 24 cells from its area's
-   center. Each is a scout reported with an hour to live (58 minutes; a server keeps one an hour
+   area (a precision 5 cell, about 5 km) with a player in it, the DM keeps six animals
+   (`ANIMALS_PER_AREA`, `animalsOf`: the same six all week, of kinds at home at the area's
+   center). One new to the map starts 4 to 10 cells from the player (`animalStart`); each round
+   every animal steps a cell, mostly straight on (`animalStep`). Once it is more than 8 cells
+   (`ANIMAL_ROAM_CELLS`) from the nearest player in its area it heads their way seven steps in
+   ten, and it turns back once it is 24 cells from its area's center. Each is a scout reported with an hour to live (58 minutes; a server keeps one an hour
    at most). An area with nobody in it is let go: its animals are no longer reported and stand
-   where they were until their reports run out; at the week's turn, last week's pair around a busy
-   area is withdrawn as the new pair comes. Where an animal is, and its heading, lives on the server
+   where they were until their reports run out; at the week's turn, last week's animals around a busy
+   area are withdrawn as the new ones come. Where an animal is, and its heading, lives on the server
    alone: each round reads every animal's last leg from its scout, so a DM that restarts carries
    on. An animal steps only once its last step has had its time (two minutes), however often the
    DM ticks. The same round answers the feedings of its animals around the areas with players

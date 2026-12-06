@@ -87,7 +87,7 @@ export const COMMAND_GROUPS: readonly { name: string; commands: readonly Command
       },
       {
         usage: "look [thing]",
-        what: "look around again, or at a thing or a character here; at a door, where it leads this week",
+        what: "look around again, or at a thing or a character here; at a door, where it leads",
         aliases: ["l", "x", "examine"],
       },
       { usage: "who", what: "who else is here" },
@@ -98,7 +98,7 @@ export const COMMAND_GROUPS: readonly { name: string; commands: readonly Command
       },
       {
         usage: "through [city]",
-        what: "go through an open iron door: to where it leads this week, or, first through, to a city you choose",
+        what: "go through an open iron door: to where it leads, or, first through, to a city you choose",
         aliases: ["enter"],
       },
       {

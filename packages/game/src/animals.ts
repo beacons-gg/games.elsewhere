@@ -1,7 +1,7 @@
 /**
- * The animals: NPCs the DM sends wherever players are (`doc/lore.md`). Two to each area a player
- * is in, about 5 km across; the same two all week; starting a good walk away from the player and
- * wandering widely. Only the DM moves them: it reports each as a scout, as it does its characters,
+ * The animals: NPCs the DM sends wherever players are (`doc/lore.md`). Six to each area a player
+ * is in, about 5 km across; the same six all week; starting a short walk from the player,
+ * wandering, and drifting back toward the nearest player when they stray from them. Only the DM moves them: it reports each as a scout, as it does its characters,
  * and a session shows one only when the DM's account reported it.
  *
  * Which animals an area has, and where one starts and steps, come from the seed, the week and
@@ -21,7 +21,7 @@ import {
 import { deterministicUlid, GAME_SLUG } from "./ids.js";
 import { biomeOf, type Biome } from "./naming.js";
 import { FOOD_KINDS } from "./objects.js";
-import { closest, gridOffset } from "./orientation.js";
+import { cellsApart, closest } from "./orientation.js";
 import { rng, seedOf } from "./seed.js";
 
 /** An animal: a character of a kind, the land it is at home in, and how it thanks a feeder. */
@@ -158,12 +158,19 @@ export const ANIMALS_TEXT = ANIMAL_NAMES.map((a) => ANIMALS[a].name)
 
 /** The areas animals are kept in: precision 5 cells, about 5 km across. */
 export const ANIMAL_AREA_PRECISION = 5;
-/** How many animals an area with a player in it has. To tune in play. */
-export const ANIMALS_PER_AREA = 2;
-/** How far from the nearest player an animal starts, in cells: a walk to meet it. */
-export const ANIMAL_START_CELLS = { min: 15, max: 25 };
+/**
+ * How many animals an area with a player in it has. To tune in play: two was too few to come
+ * upon, so players asked for more.
+ */
+export const ANIMALS_PER_AREA = 6;
+/** How far from the nearest player an animal starts, in cells: a short walk to meet it. */
+export const ANIMAL_START_CELLS = { min: 4, max: 10 };
 /** How far from its area's center an animal strays before it turns back, in cells. */
 const ANIMAL_RANGE_CELLS = 24;
+/** How far from the nearest player an animal wanders before it mostly heads back their way. */
+export const ANIMAL_ROAM_CELLS = 8;
+/** How often an animal past its roam heads toward the player rather than wandering on. */
+const HOMING_CHANCE = 0.7;
 
 /** The area a cell is in, as animals are kept. */
 export function animalArea(cell: string): string {
@@ -186,7 +193,7 @@ export function animalUnique(dmDid: string, area: string, week: number, slot: nu
 }
 
 /**
- * An area's animals for a week: the same two all week, of kinds at home in the land at the area's
+ * An area's animals for a week: the same `ANIMALS_PER_AREA` all week, of kinds at home in the land at the area's
  * center where there are any.
  */
 export function animalsOf(dmDid: string, area: string, week: number): Animal[] {
@@ -230,21 +237,23 @@ function heading(from: string, to: string): Direction | undefined {
 
 /**
  * An animal's next cell: mostly straight on from the way it came, sometimes a turn, so it covers
- * ground; back toward its area's center once it has strayed too far. `turn` numbers the steps,
- * so each is seeded once.
+ * ground; mostly toward `toward`, the nearest player, once it is more than `ANIMAL_ROAM_CELLS`
+ * from them, so animals stay where they can be met; back toward its area's center once it has
+ * strayed too far. `turn` numbers the steps, so each is seeded once.
  */
 export function animalStep(
   animal: Pick<Animal, "unique" | "area">,
   from: string,
   cameFrom: string | undefined,
   turn: number,
+  toward?: string,
 ): string {
   const r = rng(seedOf(`step:${animal.unique}:${turn}`));
+  const around = Object.values(exits(from));
   const center = cellOf(cellCenter(animal.area));
-  const { rows, cols } = gridOffset(from, center);
-  if (Math.max(Math.abs(rows), Math.abs(cols)) > ANIMAL_RANGE_CELLS) {
-    return closest(Object.values(exits(from)), center);
-  }
+  if (cellsApart(from, center) > ANIMAL_RANGE_CELLS) return closest(around, center);
+  const far = toward !== undefined && cellsApart(from, toward) > ANIMAL_ROAM_CELLS;
+  if (far && r.chance(HOMING_CHANCE)) return closest(around, toward);
   const was = cameFrom === undefined ? undefined : heading(cameFrom, from);
   const [ahead, left, right] = TURN[was ?? r.pick(DIRECTIONS)];
   const roll = r.next();

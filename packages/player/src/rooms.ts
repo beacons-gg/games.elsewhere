@@ -177,7 +177,10 @@ export function doorRoomSpec(
 
 /** How a feature is placed beyond its cell and week. */
 export interface FeatureOptions {
-  /** Whether last week's door here stood open, so this week's is placed open too. */
+  /**
+   * Whether a door here stood open in one of the last `DOOR_HOLD_WEEKS` weeks, so this week's is
+   * placed open too.
+   */
   heldOpen?: boolean;
   /** The DM the placer's host follows, who may take a postcard down from a wall. */
   dmDid?: string;
