@@ -70,9 +70,9 @@ walk turns them up.
 
 Doors and hearths are renewed each week (`weekOf`, turning at midnight UTC going into a
 Thursday): the week is in their ids, so the week's first visitor places a fresh one, a door with
-new rewards, a hearth with a cold pot and new bowls. A door whose last week's room stood open is
-placed with a key already in its lock, so an opened door stays open as long as someone comes by
-each week. Last week's rooms stay on their servers and are passed over (`isStaleFeature`).
+new rewards, a hearth with a cold pot and new bowls. A door whose room stood open in any of the
+last four weeks (`DOOR_HOLD_WEEKS`, `heldWeeks`) is placed with a key already in its lock, so an
+opened door stays open as long as someone comes by within four weeks of the last. Last week's rooms stay on their servers and are passed over (`isStaleFeature`).
 
 A postcard wall is never renewed. A player pins a postcard (`write <words>`): up to 120
 characters in their own words, signed with the name they go by and the day, one per player per
@@ -82,18 +82,25 @@ placer's host follows may take a card down (`bun run dm:takedown <cell> [card]`)
 
 ## Doors lead elsewhere
 
-Doors are the only way across the world. `through` at an open iron door goes where it leads this
-week (`goThrough`). Where it leads is a link record in the door's doorway (`doorway.ts`): a room
+Doors are the only way across the world. `through` at an open iron door goes where it leads
+(`goThrough`). Where it leads is a link record in the door's doorway (`doorway.ts`): a room
 of its own beside the door, new each week as the door is, that takes one record (`capacity: 1`,
 anyone may `add`). The first through with no link yet chooses a city, by name or on the picker,
 and adds the link; a second pick made at the same moment is refused as full, and that player
 goes where the first chose. `look door` reads the same doorway (`doorLeads`) and says where the
-door leads this week, or that nobody has chosen yet. A link is a city's label and its point, made plain when read
+door leads, or that nobody has chosen yet. A link is a city's label and its point, made plain when read
 (`linkOf`). The doorway is placed on the door's own server, so players whose server lists
 differ find the same one. A city named by text must begin as typed, and a name several cities
-share must say which (`through Portland, Maine`): the pick holds all week. Last week's door, open
-or not, leads nowhere this week; a doorway holding something that is no link is jammed until the
-week turns. Anyone could place next week's doorway early and fill it: the game trusts its players
+share must say which (`through Portland, Maine`): the pick holds a month or more. A pick holds
+for four full weeks after the week it was chosen in (`DOOR_HOLD_WEEKS`): when this week's doorway
+is not placed yet, the game reads the doorways of the last four weeks (`heldLink`), and the
+newest link there that has not run out is where the door leads. The week's first through places
+the week's doorway with that link in it, minted by them with the week it was chosen in (`since`),
+and goes there, so it holds however many weeks nobody came. A week nobody went through, or one
+jammed, is passed over; a newer pick that has run out ends it, and the next through chooses again.
+Older games, which do not carry a pick over, still read it from this week's doorway once placed.
+The door must be this week's and open: a stale door leads nowhere. A doorway holding something
+that is no link is jammed until the week turns, and the jam is not carried over. Anyone could place next week's doorway early and fill it: the game trusts its players
 there as it does elsewhere. There is no way back but another door.
 
 ## Beacons

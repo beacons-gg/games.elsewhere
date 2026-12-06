@@ -31,6 +31,7 @@ import {
   stageOf,
   WALL_TYPE,
   doorwaySpec,
+  DOOR_HOLD_WEEKS,
   LINK_CLASS,
 } from "@elsewhere/game";
 import { canHangPot, PlayerSession } from "../src/session.js";
@@ -1257,7 +1258,7 @@ describe("the pack's size", () => {
 describe("the week turning", () => {
   const WEEK = 7 * 86_400_000;
 
-  test("a door that stood open is open again next week, with new things; left alone a week, it locks", async () => {
+  test("a door that stood open is open again next week, with new things; left alone a month, it locks", async () => {
     const beacon = new FakeBeacon();
     const clock = { now: Date.UTC(2026, 10, 19, 12) };
     const door = doorCellFrom(HERE);
@@ -1276,11 +1277,51 @@ describe("the week turning", () => {
     expect(await a.open()).toHaveLength(1);
     // the view shows this week's door, not last week's, though both are on the server
     expect(a.currentView?.features.get(door)?.id).toBe(a.location!.door!.id);
-    // a week nobody came: the door after it is locked again
-    clock.now += 2 * WEEK;
+    // a few weeks nobody came: still open
+    clock.now += DOOR_HOLD_WEEKS * WEEK;
+    await a.enter(door);
+    expect(doorIsOpen(a.location!.door!)).toBe(true);
+    // a month nobody came: the door after it is locked again
+    clock.now += (DOOR_HOLD_WEEKS + 1) * WEEK;
     await a.enter(door);
     expect(doorIsOpen(a.location!.door!)).toBe(false);
     await a.close();
+  });
+
+  test("a door's city holds a month, over weeks nobody came, then the next through chooses again", async () => {
+    const beacon = new FakeBeacon();
+    const clock = { now: Date.UTC(2026, 10, 19, 12) };
+    const door = doorCellFrom(HERE);
+    const a = session(beacon, "alex", () => clock.now);
+    const b = session(beacon, "bo", () => clock.now);
+    await a.enter(door);
+    await beacon.sendOp("", createWallet(), a.location!.room.id, "add", { item: aKeyAt(door) });
+    await a.enter(door);
+    await a.take("key");
+    await a.unlock();
+    expect(await a.goThrough("Portland, Oregon")).toMatchObject({ chose: true });
+    // three weeks on, nobody having come by: open, and still to Portland, whatever bo names
+    clock.now += 3 * WEEK;
+    await b.enter(door);
+    expect(doorIsOpen(b.location!.door!)).toBe(true);
+    expect(await b.doorLeads()).toMatchObject({ label: "Portland, Oregon, United States" });
+    expect(await b.goThrough("edinburgh")).toEqual({
+      label: "Portland, Oregon, United States",
+      chose: false,
+    });
+    // the last week it holds: four full weeks after the week it was chosen in
+    clock.now += (DOOR_HOLD_WEEKS - 3) * WEEK;
+    await a.enter(door);
+    expect(await a.doorLeads()).toMatchObject({ label: "Portland, Oregon, United States" });
+    // the week after, the door is still open, but where it leads is the next through's to choose
+    clock.now += WEEK;
+    await a.enter(door);
+    expect(doorIsOpen(a.location!.door!)).toBe(true);
+    expect(await a.doorLeads()).toBe("unchosen");
+    expect(await a.goThrough()).toBe("choose");
+    expect(await a.goThrough("edinburgh")).toMatchObject({ chose: true });
+    await a.close();
+    await b.close();
   });
 
   test("the week turning while the view stands: this week's door, come upon by another, shows", async () => {

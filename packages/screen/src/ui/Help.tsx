@@ -169,7 +169,7 @@ const WORLD: [string, readonly string[]][] = [
     [
       "Doors are the only way to travel. A key lies within a few blocks of each door.",
       "Whoever unlocks a door opens it for everyone, who may each take one thing from inside.",
-      "The first through an open door picks the city it leads to, for the rest of the week. look door tells where.",
+      "The first through an open door picks the city it leads to, for a month or more. look door tells where.",
       "There is no way back but another door.",
     ],
   ],
@@ -186,7 +186,7 @@ const WORLD: [string, readonly string[]][] = [
   [
     "Weeks and days",
     [
-      "Doors and hearths are new each week: doors lock again, and pots start empty.",
+      "Hearths are new each week, and pots start empty. An open door stays open, and leads to the same city, for a month or more.",
       "The troll asks a new riddle each day.",
       "Animals come back to the same area all week, so you meet the same gray cat again.",
     ],

@@ -59,7 +59,7 @@ You don't need to run a host or a Beacon server to play. Both the standalone gam
 - **Gather and cook.** Find things to eat, catch fish, and bring ingredients to a hearth. Three things make a pot of soup, and everyone who contributed gets a bowl.
 - **Cook together.** Share a pot with another player to make a better soup. Give soup to an animal and it might point you to a door or leave a coin. A better soup always earns a key.
 - **Leave something behind.** Win the lottery and you get a special bowl. Give it to an animal and it sets up a soup stand, with free bowls for other players to find.
-- **Find a way through.** Keys open iron doors. Each week, the first person through chooses the city on the other side, and everyone who follows goes there too.
+- **Find a way through.** Keys open iron doors, and an opened door stays open. The first person through chooses the city on the other side, and everyone who follows goes there too, for a month or more.
 - **Meet the locals.** Animals wander the world, the peddler trades wares, the troll has a riddle, and a dog might follow someone who feeds it.
 
 ![A hearth on a quiet square at dusk: one of three things in the pot, and a green bottle lying nearby](doc/images/hearth.png)

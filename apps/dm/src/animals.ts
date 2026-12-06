@@ -1,7 +1,8 @@
 /**
  * The DM's animals (`doc/lore.md`): it looks for players a few parts of the world at a time, and
- * keeps two animals in each area a player is in. An animal starts a good walk from the player and
- * steps a cell a round, wandering widely. An area nobody is in any more is let go: its animals are
+ * keeps six animals in each area a player is in (`ANIMALS_PER_AREA`). An animal starts a short
+ * walk from the player and steps a cell a round, wandering, and heading back toward the nearest
+ * player once it has wandered off from them. An area nobody is in any more is let go: its animals are
  * no longer reported, and stand where they were until their report runs out, an hour later.
  *
  * Where an animal is lives on the server alone, as its scout: each round reads every animal's
@@ -39,6 +40,7 @@ import {
   animalStep,
   animalsOf,
   cellOf,
+  closest,
   isAnimal,
   neighborhood,
   npcMovement,
@@ -119,28 +121,30 @@ export class AnimalKeeper {
     const looked = this.lookCells();
     const scouts = await this.options.world.scoutsIn(looked);
     this.round++;
-    // The player nearest the start of each area's cells: where its new animals are sent from.
-    // And what each goes by, for the leaderboard.
-    const nearest = new Map<string, string>();
+    // Every player's cell, by area: new animals are sent from the one nearest the start of the
+    // area's cells, and one that wanders off heads back toward the nearest. And what each goes
+    // by, for the leaderboard.
+    const players = new Map<string, string[]>();
     const names = new Map<string, string>();
     for (const scout of scouts) {
       if (!isPlayerScout(scout) || scout.owner.id === this.did) continue;
       if (scout.name) names.set(scout.owner.id, scout.name);
       const cell = scoutCell(scout);
       const area = animalArea(cell);
-      const was = nearest.get(area);
-      if (was === undefined || cell < was) nearest.set(area, cell);
+      const here = players.get(area);
+      if (here) here.push(cell);
+      else players.set(area, [cell]);
     }
     // An area new this round is looked around too, where this round's look did not reach: an
     // animal of its may be over the edge of the part of the world just looked at.
-    const fresh = [...nearest.keys()].filter((area) => !this.active.includes(area));
+    const fresh = [...players.keys()].filter((area) => !this.active.includes(area));
     const unlooked = fresh
       .flatMap(neighborhood)
       .filter((cell) => !looked.some((l) => cell.startsWith(l)));
     const all = unlooked.length
       ? [...scouts, ...(await this.options.world.scoutsIn(unlooked))]
       : scouts;
-    this.active = [...nearest.keys()].sort();
+    this.active = [...players.keys()].sort();
     // Where each of the DM's animals is lives on the server, as its scout.
     const own = new Map<string, ScoutSummary>();
     for (const scout of all) {
@@ -149,8 +153,8 @@ export class AnimalKeeper {
     }
     const week = weekOf(now);
     const turn = Math.floor(now / ANIMAL_STEP_MS);
-    const wanted = [...nearest].flatMap(([area, near]) =>
-      animalsOf(this.did, area, week).map((animal) => ({ animal, near })),
+    const wanted = [...players].flatMap(([area, cells]) =>
+      animalsOf(this.did, area, week).map((animal) => ({ animal, cells })),
     );
     // The feedings to answer and the stands running, around the areas with players. An animal
     // minding a stand stands at it, and is neither walked nor withdrawn until it is bare.
@@ -172,9 +176,9 @@ export class AnimalKeeper {
       }
     };
     await Promise.all([
-      ...wanted.map(async ({ animal, near }) => {
+      ...wanted.map(async ({ animal, cells }) => {
         if (keepers.has(animal.unique)) return;
-        const leg = nextLeg(animal, near, own.get(animal.unique), now, turn);
+        const leg = nextLeg(animal, cells, own.get(animal.unique), now, turn);
         if (leg) await report(animal.unique, animal.kind, npcMovement(leg, ANIMAL_STEP_MS));
       }),
       ...[...keepers].map(async ([unique, { npc, cell }]) => {
@@ -197,7 +201,7 @@ export class AnimalKeeper {
     await this.cancel(turned.map((s) => s.id));
     const feedings = found.filter((r) => r.type === ANIMAL_FEEDING_TYPE).map((r) => r.id);
     const answered = await this.answerFeedings(feedings, names, new Set(keepers.keys()));
-    return { areas: nearest.size, reported, answered };
+    return { areas: players.size, reported, answered };
   }
 
   /**
@@ -376,12 +380,13 @@ export class AnimalKeeper {
 
 /**
  * An animal's next leg: on from where its scout was headed, or, new to the map, from a walk away
- * from the player. None while its last leg has not had its time, so a DM that ticks faster than
- * an animal walks does not hurry it.
+ * from the player nearest the start of its area's cells; toward the nearest of `players`, the
+ * cells of the players in its area, once it has wandered off from them. None while its last leg
+ * has not had its time, so a DM that ticks faster than an animal walks does not hurry it.
  */
 function nextLeg(
   animal: Animal,
-  near: string,
+  players: readonly string[],
   scout: ScoutSummary | undefined,
   now: number,
   turn: number,
@@ -392,8 +397,17 @@ function nextLeg(
     startedAt: Date.parse(scout.movement.locationTimestamp),
   };
   if (last && now < last.startedAt + ANIMAL_STEP_MS) return undefined;
-  const from = last?.to ?? animalStart(animal.unique, near);
-  return { from, to: animalStep(animal, from, last?.from, turn), startedAt: now };
+  const from =
+    last?.to ??
+    animalStart(
+      animal.unique,
+      players.reduce((a, b) => (b < a ? b : a)),
+    );
+  return {
+    from,
+    to: animalStep(animal, from, last?.from, turn, closest(players, from)),
+    startedAt: now,
+  };
 }
 
 /** Whether a keeper's scout already stands at its stand, reported lately enough. */

@@ -81,12 +81,13 @@ did.
 The DM finds where players are, and sends animals to them:
 
 - Each round it looks for players, a few parts of the world at a time rather than all at once.
-- Wherever a player is, about 5 km around, it keeps **two animals** (to be tuned in play). Their
+- Wherever a player is, about 5 km around, it keeps **six animals** (to be tuned in play). Their
   kinds suit the land: cats in town, squirrels in woods, gulls by the shore.
 - The same animals come back to the same area all week, so a player meets the same gray cat
   again.
-- They start **15 to 20 cells or more** from the player and wander widely, so a player has to walk
-  to meet them.
+- They start **4 to 10 cells** from the player and wander, but drift back toward the nearest
+  player once they are more than 8 cells from them, so a short walk meets one. (Two animals
+  starting 15 cells or more away were too hard to find.)
 - Once no player is in an area, the DM lets its animals go: they stand where they were for about
   an hour, then are gone. A player back within the hour finds them where they stood. An animal
   running a stand stays until the stand is empty.
@@ -147,9 +148,10 @@ Doors are the only way to travel. The `warp` command is gone; going through an u
 
 - Anyone with a key may unlock a door.
 - The first player to go through an unlocked door picks the city it leads to.
-- Everyone after them goes to that city, until the week turns.
-- When the week turns, the door closes and locks. The next to go through it after unlocking picks
-  again.
+- Everyone after them goes to that city for a month or more: four full weeks after the week it
+  was chosen in, whether or not anyone comes by. Then the next through picks again.
+- An opened door stays open while anyone comes by within four weeks of the last visit. Left alone
+  longer, it locks.
 - Nobody gets a free door. New players find a key and a door like everyone else.
 - There is no way back but another door.
 

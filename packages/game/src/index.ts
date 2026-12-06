@@ -71,6 +71,8 @@ export {
   whereabouts,
   whereaboutsText,
   walkText,
+  closest,
+  cellsApart,
 } from "./orientation.js";
 export {
   OBJECT_CLASS,
@@ -222,6 +224,8 @@ export {
 export {
   type Animal,
   ANIMALS_TEXT,
+  ANIMALS_PER_AREA,
+  ANIMAL_START_CELLS,
   animalArea,
   animalsOf,
   animalStart,
@@ -275,6 +279,10 @@ export {
 } from "./stand.js";
 export {
   LINK_CLASS,
+  DOOR_HOLD_WEEKS,
+  heldLink,
+  heldWeeks,
+  doorwayUnique,
   leadsTo,
   type Link,
   doorwaySpec,

@@ -23,6 +23,8 @@ import {
   dishName,
   bankCell,
   weekOf,
+  ANIMALS_PER_AREA,
+  ANIMAL_START_CELLS,
   prizeSoupUnique,
   prizeSpec,
 } from "@elsewhere/game";
@@ -289,7 +291,7 @@ describe("the dungeon master", () => {
     expect(news[0]?.feasts).toEqual([player.location!.hearth!.id]);
   });
 
-  test("sends two animals to a player, a walk away; walks them; lets them go when they leave", async () => {
+  test("sends a few animals to a player, a short walk away; walks them; lets them go when they leave", async () => {
     const beacon = new FakeBeacon();
     const clock = { now: NOON };
     const wallet = createWallet();
@@ -316,14 +318,14 @@ describe("the dungeon master", () => {
         return npc !== undefined && isAnimal(npc) && sc.owner.id === master.did;
       });
     const r = await untilFound(master);
-    expect(r.animals).toMatchObject({ areas: 1, reported: 2 });
+    expect(r.animals).toMatchObject({ areas: 1, reported: ANIMALS_PER_AREA });
     const first = animals();
-    expect(first).toHaveLength(2);
+    expect(first).toHaveLength(ANIMALS_PER_AREA);
     for (const a of first) {
       const from = cellOf(a.movement.lastKnownLocation);
-      // a walk away from the player: 15 to 25 cells as the crow flies
-      expect(whereabouts(far, from).blocks).toBeGreaterThanOrEqual(10);
-      expect(whereabouts(far, from).blocks).toBeLessThanOrEqual(26);
+      // a short walk away from the player: 4 to 10 cells as the crow flies
+      expect(whereabouts(far, from).blocks).toBeGreaterThanOrEqual(ANIMAL_START_CELLS.min - 2);
+      expect(whereabouts(far, from).blocks).toBeLessThanOrEqual(ANIMAL_START_CELLS.max * 1.5);
       expect(Object.values(exits(from))).toContain(scoutCell(a));
     }
     // a round sooner than a step takes moves nobody
@@ -344,18 +346,18 @@ describe("the dungeon master", () => {
       const before = again.find((f) => f.id === a.id);
       expect(cellOf(a.movement.lastKnownLocation)).toBe(scoutCell(before!));
     }
-    // the week turns with the player still there: last week's pair is withdrawn, a new pair comes
+    // the week turns with the player still there: last week's are withdrawn, new ones come
     const lastWeek = animals().map((a) => a.id);
     clock.now = (weekOf(clock.now) + 1) * 7 * DAY + 60_000;
-    expect((await master.tick()).animals).toMatchObject({ areas: 1, reported: 2 });
+    expect((await master.tick()).animals).toMatchObject({ areas: 1, reported: ANIMALS_PER_AREA });
     expect(animals().map((a) => a.id)).not.toContain(lastWeek[0]);
-    expect(animals()).toHaveLength(2);
+    expect(animals()).toHaveLength(ANIMALS_PER_AREA);
     // the player leaves: the animals are no longer walked, but stand until their report runs out
     beacon.scouts.delete(unique);
     const calls = beacon.calls.length;
     clock.now += ANIMAL_STEP_MS;
     expect((await master.tick()).animals).toMatchObject({ areas: 0, reported: 0 });
-    expect(animals()).toHaveLength(2);
+    expect(animals()).toHaveLength(ANIMALS_PER_AREA);
     expect(beacon.calls.slice(calls).filter((c) => c.startsWith("scout:"))).toHaveLength(0);
   });
 

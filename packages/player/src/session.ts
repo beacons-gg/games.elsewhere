@@ -57,6 +57,9 @@ import {
   answerText,
   isAnswerOf,
   doorwaySpec,
+  doorwayUnique,
+  heldLink,
+  heldWeeks,
   leadsTo,
   type Link,
   linkUnique,
@@ -243,7 +246,7 @@ export function bowlOwed(hearth: Room, did: string): boolean {
   return hasContributed(hearth, did) && hearthIsLit(hearth) && !grantedTo(hearth, did);
 }
 
-/** Where an open door leads this week: a city, "jammed", or "unchosen" while nobody has gone through. */
+/** Where an open door leads: a city, "jammed", or "unchosen" while nobody has gone through. */
 export type DoorLeads = Link | "jammed" | "unchosen";
 
 /**
@@ -718,16 +721,31 @@ export class PlayerSession {
 
   /**
    * Go through the open iron door here (`doc/lore.md`: doors are the only way to travel). The
-   * first through picks where it leads for the week, `to` a city by name or as picked; everyone
-   * after goes there. "choose" when nobody has yet and no city is given. The doorway takes one
-   * pick, so one made a moment before this player's holds, and this player goes there instead.
+   * first through picks where it leads for a month or more, `to` a city by name or as picked;
+   * everyone after goes there. "choose" when nobody has yet and no city is given. The doorway
+   * takes one pick, so one made a moment before this player's holds, and this player goes there
+   * instead. The week's first through, while an earlier week's pick still holds, places this
+   * week's doorway with that pick in it and goes there.
    */
   async goThrough(to?: string | City): Promise<Through> {
     const at = this.openDoorway();
     if (typeof at === "string") return at;
-    const { cell, server, spec } = at;
+    const { cell, server, spec, week } = at;
     const read = () => findRoom(this.options.client, server, spec.unique).catch(() => null);
-    const doorway = await read();
+    let doorway = await read();
+    if (!doorway) {
+      const held = await this.heldLinkAt(cell, week);
+      if (held) {
+        const link = mintLink(
+          this.options.wallet,
+          linkUnique(roomId(server, spec.unique), this.did),
+          held,
+        );
+        // A race is settled by the placement, which hands back the doorway someone placed first.
+        doorway = (await this.place(cell, { ...spec, initialContents: [link] }, false, server))
+          .room;
+      }
+    }
     const led = leadsTo(doorway);
     if (led === "jammed") return led;
     if (led) return this.arrive(led, false);
@@ -754,7 +772,7 @@ export class PlayerSession {
    * server, so every player finds the same one. Last week's door, open or not, is not this week's.
    */
   private openDoorway():
-    | { cell: string; server: ServerRef; spec: ReturnType<typeof doorwaySpec> }
+    | { cell: string; server: ServerRef; spec: ReturnType<typeof doorwaySpec>; week: number }
     | "noDoor"
     | "locked" {
     const here = this.here;
@@ -762,7 +780,30 @@ export class PlayerSession {
     if (!here || !door) return "noDoor";
     if (!doorIsOpen(door) || isStaleFeature(door, this.now())) return "locked";
     const server = serverOf(this.servers, door.id) ?? this.placementServer(here.cell);
-    return { cell: here.cell, server, spec: doorwaySpec(here.cell, weekOf(this.now())) };
+    const week = weekOf(this.now());
+    return { cell: here.cell, server, spec: doorwaySpec(here.cell, week), week };
+  }
+
+  /**
+   * The city a door still leads to from an earlier week's pick, read from those weeks' doorways.
+   * A read that fails throws, rather than let the next through choose over a pick that holds.
+   */
+  private async heldLinkAt(cell: string, week: number): Promise<Link | undefined> {
+    const earlier = await this.heldRooms(week, (w) => doorwayUnique(cell, w));
+    return heldLink(week, (w) => earlier.get(w));
+  }
+
+  /**
+   * The rooms of a cell's last `DOOR_HOLD_WEEKS` weeks, by week, read at once. From every server,
+   * since an earlier week's door may have been placed on another than this week's.
+   */
+  private async heldRooms(
+    week: number,
+    unique: (week: number) => string,
+  ): Promise<Map<number, Room | null>> {
+    const weeks = heldWeeks(week);
+    const rooms = await Promise.all(weeks.map((w) => this.world.resolveAny(unique(w))));
+    return new Map(weeks.map((w, i) => [w, rooms[i] ?? null]));
   }
 
   /**
@@ -773,7 +814,9 @@ export class PlayerSession {
   async doorLeads(): Promise<DoorLeads | undefined> {
     const at = this.openDoorway();
     if (typeof at === "string") return undefined;
-    return leadsTo(await findRoom(this.options.client, at.server, at.spec.unique)) ?? "unchosen";
+    const doorway = await findRoom(this.options.client, at.server, at.spec.unique);
+    if (doorway) return leadsTo(doorway) ?? "unchosen";
+    return (await this.heldLinkAt(at.cell, at.week)) ?? "unchosen";
   }
 
   /** Come out where a door leads. */
@@ -783,7 +826,7 @@ export class PlayerSession {
   }
 
   /**
-   * The city a player names for a door, which holds for everyone all week, so it must be meant:
+   * The city a player names for a door, which holds for everyone a month or more, so it must be meant:
    * its name begins with what was typed, and a name several cities share must say which.
    */
   private async cityNamed(text: string): Promise<City | CityMiss> {
@@ -882,16 +925,17 @@ export class PlayerSession {
 
   /**
    * The puzzle room of a cell this week, placed with its pool if no one has yet. A door that
-   * stood open last week is placed open, so a door kept open stays open.
+   * stood open in any of the last `DOOR_HOLD_WEEKS` weeks is placed open, so an opened door stays
+   * open while anyone comes by within a month of the last.
    */
   private async placeFeature(cell: string, kind: FeatureKind): Promise<Room> {
     const week = weekOf(this.now());
+    // A failed read places the door locked, as a door nobody opened: it opens again with a key.
     const heldOpen =
       kind === "door" &&
-      (await this.world
-        .resolveAny(doorUnique(cell, week - 1))
-        .then((last) => last !== null && doorIsOpen(last))
-        .catch(() => false));
+      [
+        ...(await this.heldRooms(week, (w) => doorUnique(cell, w)).catch(() => new Map())).values(),
+      ].some((last) => last !== null && doorIsOpen(last));
     const dmDid = this.options.dm?.did;
     // Placed without a look first: the cell's read just found none, and a race is settled by
     // the placement, which hands back the room someone else placed.
